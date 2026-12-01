@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="images/logos/Favicon.png" />
+    <link rel="stylesheet" type="text/css" href="dist/styles.css" />
+    <script src="app/js/script.js" async></script>
+    <title>Scan Barcode: SS
+    </title>
+  </head>
+  <body class="cam-body">
+    <!-- Mock camera for the Barcode Scanner (prototype only): no camera is used. A photo of a bin label stands in for the
+         camera view; after 3 seconds the page goes back to barcode_scanner.html?scan=19370, which fills in the fields
+         (Figma "barcode scanner", filled). Cancel goes back without a scan. script.js; styles in _barcode-camera.scss. -->
+    <main class="cam" id="cam" aria-labelledby="cam_title">
+      <div class="cam-top">
+        <h1 class="cam-title" id="cam_title">Scan Barcode</h1>
+        <a class="cam-close" href="barcode_scanner.html" aria-label="Cancel scan"><img src="images/icons/plp/close_24.svg" alt="" width="24" height="24"></a>
+      </div>
+
+      <div class="cam-view" aria-hidden="true">
+        <img class="cam-photo" src="images/barcode/bin_label_19370.svg" alt="" width="360" height="190">
+        <div class="cam-frame"><span class="cam-line"></span></div>
+      </div>
+
+      <div class="cam-bottom">
+        <p class="cam-status" id="cam_status" role="status">Hold the barcode inside the frame</p>
+        <a class="cam-cancel" href="barcode_scanner.html">Cancel</a>
+      </div>
+    </main>
+  </body>
+</html>

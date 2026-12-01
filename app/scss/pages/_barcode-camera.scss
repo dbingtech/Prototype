@@ -1,0 +1,126 @@
+@use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
+@use '../globals/responsive' as *;
+
+// Mock camera (barcode_camera.html; prototype only, no camera): a dark full-screen "camera view" with a photo of
+// a bin label, a yellow frame and a moving red scan line; the frame turns green when the barcode is "found".
+.cam-body {
+    margin: 0;
+    background-color: #111;
+}
+.cam {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #111;
+    font-family: "Inter", sans-serif;
+    color: colors.$white;
+}
+.cam-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+}
+.cam-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    font-variation-settings: "wght" 600;
+    color: colors.$white;
+}
+.cam-close {
+    @include focus.focus-ring-base;
+    display: flex;
+    padding: 8px;
+    border-radius: 50%;
+
+    &:focus-visible { @include focus.focus-ring(colors.$white); }
+}
+.cam-close img {
+    filter: brightness(0) invert(1);
+}
+// The "camera feed": the photo, then the frame on top of it
+.cam-view {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #50565a 0%, #24292c 55%, #111 100%);
+}
+.cam-photo {
+    grid-area: 1 / 1;
+    width: min(68vw, 380px);
+    height: auto;
+    transform: rotate(-3deg);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+// Yellow frame, everything outside it dimmed
+.cam-frame {
+    grid-area: 1 / 1;
+    position: relative;
+    width: min(84vw, 460px);
+    aspect-ratio: 2 / 1.15;
+    box-sizing: border-box;
+    border: 3px solid colors.$softyellow;
+    border-radius: 16px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+}
+.cam-line {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 50%;
+    height: 2px;
+    background-color: colors.$red;
+    box-shadow: 0 0 8px 2px rgba(204, 2, 2, 0.7);
+    animation: cam-scan 1.4s ease-in-out infinite alternate;
+}
+// Found: green frame, no scan line
+.cam.is-found .cam-frame {
+    border-color: #34c759;
+}
+.cam.is-found .cam-line {
+    display: none;
+}
+.cam-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px 32px;
+}
+.cam-status {
+    margin: 0;
+    font-size: 18px;
+    text-align: center;
+}
+.cam.is-found .cam-status {
+    font-weight: 600;
+    font-variation-settings: "wght" 600;
+    color: #8fe3a5;
+}
+.cam-cancel {
+    @include focus.focus-ring-base;
+    padding: 4px 8px;
+    border-radius: 2px;
+    font-size: 16px;
+    color: colors.$white;
+    text-decoration: underline;
+
+    &:focus-visible { @include focus.focus-ring(colors.$white); }
+}
+.cam-cancel:hover {
+    text-decoration: none;
+}
+// The scan line sweeps the frame (still for reduced motion)
+@keyframes cam-scan {
+  from { top: 12%; }
+  to { top: 88%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cam-line { animation: none; }
+}

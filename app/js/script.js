@@ -2227,9 +2227,45 @@
             acStatus.textContent = '';
         } // end if (acTable)
 
+        // Scanned items (Barcode Scanner Save -> scanned_items.html). Prototype only: the list lives in this browser tab
+        // (sessionStorage), newest first. Item details come from sample data by barcode; nothing goes to SAP.
+        const SCANNED_KEY = 'bdi_scanned';
+        const SCANNED_MSG_KEY = 'bdi_scanned_msg';   // a message for the next page (Item saved / Item deleted)
+        const SCANNED_BY = 'Steve Rogers';           // sample name (Figma)
+        const sampleBarcodes = {
+            '19370': { location: 'A-14', mfr: '1641 2RS', reorder: 'MIN_MAX', brand: 'EBC', description: '1641 2RS Ball Bearing',
+                       part: 'EBC : 1641 2RS : 1641 2RS BALL BEARING ; 1" BORE 2" OD 9/16" WD SR 2 SEALS' }
+        };
+        // Until something is saved in this tab, the table shows one sample row so the page isn't empty
+        const sampleScanned = [
+            { barcode: '28105', location: 'B-03', qty: 2, scanned: '11/30/2026 14:22', scannedBy: SCANNED_BY, mfr: '6205-2RS',
+              reorder: 'MIN_MAX', brand: 'SKF', description: '6205-2RS Ball Bearing',
+              part: 'SKF : 6205-2RS : 6205-2RS BALL BEARING ; 25MM BORE 52MM OD 15MM WD 2 SEALS' }
+        ];
+        function readScanned() {
+            try {
+                const raw = sessionStorage.getItem(SCANNED_KEY);
+                if (raw === null) return sampleScanned.map(function (i) { return Object.assign({}, i); });
+                const list = JSON.parse(raw);
+                return Array.isArray(list) ? list : [];
+            } catch (err) { return []; }
+        }
+        function saveScanned(list) {
+            try { sessionStorage.setItem(SCANNED_KEY, JSON.stringify(list)); } catch (err) { /* private mode: not kept */ }
+        }
+        function setScannedMessage(text) {
+            try { sessionStorage.setItem(SCANNED_MSG_KEY, text); } catch (err) { /* not shown */ }
+        }
+        function scanTime(d) {
+            const two = function (n) { return String(n).padStart(2, '0'); };
+            return two(d.getMonth() + 1) + '/' + two(d.getDate()) + '/' + d.getFullYear() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+        }
+
         // Barcode Scanner (barcode_scanner.html), Figma "barcode scanner" (SmartSUPPLY). A scanner types the barcode
-        // and presses Enter: that moves on to the quantity instead of submitting. Save needs a barcode; it confirms
-        // and clears the form for the next scan (nothing is stored yet). The pill's trash (at 1) clears the item.
+        // and presses Enter: that moves on to the quantity instead of submitting. Save and scan more needs a barcode; it
+        // adds the item to the scanned items (the same barcode again adds to its quantity), confirms and clears the
+        // form for the next scan; Save and Review saves the same way, then opens scanned_items.html. The pill's trash
+        // (at 1) clears the item.
         const bsForm = document.getElementById('bs_form');
         if (bsForm) {
             const bsBarcode = document.getElementById('bs_barcode');
@@ -2280,15 +2316,199 @@
             });
             bsBarcode.addEventListener('input', function () { if (bsBarcode.value.trim()) showBsError(false); });
 
+            // Back from the mock camera (barcode_camera.html returns here with ?scan=<code>): the scanned item's details (sample
+            // data), the quantity at 1, ready to change. The query string is then dropped, so a reload starts empty.
+            const scanned = new URLSearchParams(window.location.search).get('scan');
+            if (scanned && /^[0-9A-Za-z-]{1,40}$/.test(scanned)) {
+                const item = sampleBarcodes[scanned] || { reorder: '', part: '' };
+                bsBarcode.value = scanned;
+                document.getElementById('bs_reorder').value = item.reorder;
+                document.getElementById('bs_part').value = item.part;
+                setBsQty(1);
+                bsStatus.textContent = 'Barcode ' + scanned + ' scanned. Enter the quantity.';
+                bsQtyInput.focus();
+                bsQtyInput.select();
+                history.replaceState(null, '', window.location.pathname);
+            }
+
             bsForm.addEventListener('submit', function (e) {
                 e.preventDefault();
                 if (!bsBarcode.value.trim()) { showBsError(true); bsBarcode.focus(); return; }
-                const saved = bsBarcode.value.trim() + ', quantity ' + bsPill.dataset.qty;
-                clearBs();
+                const code = bsBarcode.value.trim();
+                const qty = parseInt(bsPill.dataset.qty, 10) || 1;
+                const known = sampleBarcodes[code] || {};
+                const reorder = document.getElementById('bs_reorder').value.trim();
+                const part = document.getElementById('bs_part').value.trim();
+                const list = readScanned();
+                const at = list.findIndex(function (i) { return i.barcode === code; });
+                let item;
+                if (at > -1) {
+                    item = list.splice(at, 1)[0];
+                    item.qty = (parseInt(item.qty, 10) || 0) + qty;
+                    if (reorder) item.reorder = reorder;
+                    if (part) item.part = part;
+                } else {
+                    item = { barcode: code, location: known.location || '', qty: qty, scannedBy: SCANNED_BY, mfr: known.mfr || '',
+                             reorder: reorder, brand: known.brand || '', description: known.description || '', part: part };
+                }
+                item.scanned = scanTime(new Date());
+                list.unshift(item);
+                saveScanned(list);
+                if (e.submitter && e.submitter.id === 'bs_review') {   // Save and Review: on to the list
+                    setScannedMessage('Item saved');
+                    window.location.href = 'scanned_items.html';
+                    return;
+                }
+                clearBs();   // Save and scan more (and Enter): ready for the next scan, the cursor in Scan Barcode
                 showPageMessage('Item saved');
-                bsStatus.textContent = 'Saved ' + saved + '. Ready for the next scan.';
             });
         } // end if (bsForm)
+
+        // Mock camera (barcode_camera.html; prototype only, no camera): the photo of a bin label "scans" for about two
+        // seconds, then the frame turns green with the number; at 3 seconds it goes back to the Barcode Scanner with
+        // ?scan=<code> (replace, so Back skips this page). Cancel or the X goes back without a scan.
+        const camEl = document.getElementById('cam');
+        if (camEl) {
+            const camCode = '19370';
+            const camFound = setTimeout(function () {
+                camEl.classList.add('is-found');
+                document.getElementById('cam_status').textContent = 'Barcode ' + camCode + ' found';
+            }, 2000);
+            const camDone = setTimeout(function () {
+                window.location.replace('barcode_scanner.html?scan=' + camCode);
+            }, 3000);
+            camEl.addEventListener('click', function (e) {
+                if (e.target instanceof Element && e.target.closest('a')) { clearTimeout(camFound); clearTimeout(camDone); }
+            });
+        } // end if (camEl)
+
+        // Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY). The table of saved scans (zebra rows,
+        // the barcode links to ?item=<barcode>) and Submit; the details view is read only until Edit opens Barcode and
+        // Quantity (the button becomes Save). Delete removes the item and goes back to the table.
+        const siEl = document.getElementById('scanned_items');
+        if (siEl) {
+            const siRows = document.getElementById('si_rows');
+            const siSubmit = document.getElementById('si_submit');
+            let siList = readScanned();
+            const siMessage = (function () {
+                try { const m = sessionStorage.getItem(SCANNED_MSG_KEY); sessionStorage.removeItem(SCANNED_MSG_KEY); return m; } catch (err) { return null; }
+            })();
+            const announce = function (text) { showPageMessage(text); };   // the message is a status (read out)
+
+            const renderSiTable = function () {
+                siRows.textContent = '';
+                siList.forEach(function (item, n) {
+                    const tr = document.createElement('tr');
+                    if (n % 2 === 0) tr.className = 'is-alt';   // Figma: the first row is blue
+                    const link = document.createElement('a');
+                    link.className = 'orders-link';
+                    link.href = 'scanned_items.html?item=' + encodeURIComponent(item.barcode);
+                    link.textContent = item.barcode;
+                    link.setAttribute('aria-label', 'Details for ' + item.barcode);
+                    const first = document.createElement('td');
+                    first.append(link);
+                    tr.append(first);
+                    [item.location, item.qty, item.scanned, item.mfr, item.reorder, item.brand, item.description, item.part].forEach(function (value, c) {
+                        const td = document.createElement('td');
+                        td.textContent = value === undefined || value === null ? '' : String(value);
+                        if (c >= 6) td.className = 'si-wrap';   // Description, Part Info
+                        tr.append(td);
+                    });
+                    siRows.append(tr);
+                });
+                document.getElementById('si_empty').hidden = siList.length > 0;
+                siSubmit.disabled = siList.length === 0;
+                siSubmit.classList.toggle('btn--disabled', siList.length === 0);
+            };
+
+            const code = new URLSearchParams(window.location.search).get('item');
+            const current = code === null ? null : siList.find(function (i) { return i.barcode === code; });
+            if (current) {
+                // Details view
+                document.getElementById('si_list_view').hidden = true;
+                document.getElementById('si_detail_view').hidden = false;
+                // The breadcrumb's Scanned Items goes back to the table
+                const crumb = document.getElementById('si_crumb');
+                const back = document.createElement('a');
+                back.href = 'scanned_items.html';
+                back.textContent = 'Scanned Items';
+                crumb.textContent = '';
+                crumb.append(back);
+                crumb.classList.remove('active');
+                crumb.removeAttribute('aria-current');
+
+                const f = function (id) { return document.getElementById(id); };
+                const siForm = f('si_form'), siBarcode = f('si_barcode'), siQty = f('si_qty'), siError = f('si_error'), siEdit = f('si_edit');
+                let editing = false;
+                const fill = function () {
+                    f('si_detail_code').textContent = current.barcode;
+                    document.title = 'Details for ' + current.barcode + ': SS';
+                    siBarcode.value = current.barcode;
+                    siQty.value = current.qty;
+                    f('si_scanned').value = current.scanned || '';
+                    f('si_by').value = current.scannedBy || '';
+                    f('si_mfr').value = current.mfr || '';
+                    f('si_reorder').value = current.reorder || '';
+                    f('si_brand').value = current.brand || '';
+                    f('si_part').value = current.part || '';
+                };
+                const showSiError = function (text, field) {
+                    siError.textContent = text || '';
+                    siError.hidden = !text;
+                    [siBarcode, siQty].forEach(function (el) {
+                        if (el === field) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+                    });
+                    if (field) field.focus();
+                };
+                const setEditing = function (on) {
+                    editing = on;
+                    siBarcode.readOnly = !on;
+                    siQty.readOnly = !on;
+                    siEdit.textContent = on ? 'Save' : 'Edit';
+                    if (on) { siBarcode.focus(); siBarcode.select(); }
+                };
+                fill();
+
+                const saveSi = function () {
+                    const newCode = siBarcode.value.trim();
+                    const typed = siQty.value.trim();
+                    if (!newCode) { showSiError('Enter a barcode', siBarcode); return; }
+                    if (!/^[0-9]+$/.test(typed) || parseInt(typed, 10) < 1) { showSiError('Enter a quantity of 1 or more', siQty); return; }
+                    if (newCode !== current.barcode && siList.some(function (i) { return i.barcode === newCode; })) {
+                        showSiError('Barcode ' + newCode + ' is already in the list', siBarcode); return;
+                    }
+                    showSiError('');
+                    current.barcode = newCode;
+                    current.qty = parseInt(typed, 10);
+                    saveScanned(siList);
+                    history.replaceState(null, '', 'scanned_items.html?item=' + encodeURIComponent(newCode));
+                    fill();
+                    setEditing(false);
+                    siEdit.focus();
+                    announce('Changes saved');
+                };
+                siEdit.addEventListener('click', function () { if (editing) saveSi(); else setEditing(true); });
+                siForm.addEventListener('submit', function (e) { e.preventDefault(); if (editing) saveSi(); });
+                f('si_delete').addEventListener('click', function () {
+                    saveScanned(siList.filter(function (i) { return i !== current; }));
+                    setScannedMessage('Item deleted');
+                    window.location.replace('scanned_items.html');   // Back doesn't return to the deleted item
+                });
+            } else {
+                // Table view
+                if (code !== null) history.replaceState(null, '', window.location.pathname);   // unknown item: the table
+                renderSiTable();
+                siSubmit.addEventListener('click', function () {
+                    if (!siList.length) return;
+                    const count = siList.length;
+                    siList = [];
+                    saveScanned(siList);
+                    renderSiTable();
+                    announce(count === 1 ? '1 item submitted' : count + ' items submitted');
+                });
+            }
+            if (siMessage) announce(siMessage);
+        } // end if (siEl)
 
         // Prototype only (orders_B2B.html, quotes_B2B.html, invoices_B2B.html): the corner switches (.proto-toggle)
         // show or hide the Account and Branch fields, each on its own (data-proto-target = the field's id). A hidden

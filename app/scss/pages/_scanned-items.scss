@@ -1,0 +1,66 @@
+@use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
+@use '../globals/responsive' as *;
+
+// Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY): the table of saved scans and Submit;
+// a barcode opens its details (Delete / Edit). Built on the Orders table (_orders.scss) and the Barcode Scanner fields.
+.orders.si {
+    gap: 10px;
+}
+// The two views (table, details); script.js shows one
+.si-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.si-view[hidden] {
+    display: none;
+}
+// All widths: if the nine columns don't fit, the table scrolls sideways (Figma MD and smaller)
+.si-table-wrap {
+    @include focus.focus-ring-base;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.orders-table.si-table td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+// Description and Part Info wrap
+.orders-table.si-table td.si-wrap {
+    min-width: 180px;
+    white-space: normal;
+}
+.si-empty-cell {
+    height: auto !important;
+    padding: 24px 8px 8px !important;
+    background: none !important;
+}
+// Submit, at the right
+.si-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 16px;
+}
+.si-actions .btn,
+.si-buttons .btn {
+    max-width: 100%;
+}
+// Details: read-only fields are gray (Figma "disabled"); Edit opens Barcode and Quantity
+.si-form .bs-input[readonly] {
+    background-color: colors.$lightgray01;
+}
+.si-form .bs-input[readonly] + .bs-float {
+    background-color: colors.$lightgray01;
+}
+// Delete (red) and Edit / Save at the right; stacked and centered on XSM
+.si-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px 24px;
+    @include xsm { flex-direction: column; }
+}

@@ -8247,9 +8247,11 @@ html:has(.buy-now-modal[open]) {
   font-size: 16px;
   color: black;
 }
+
 .asm[hidden] {
   display: none;
 }
+
 .asm-inner {
   display: flex;
   flex-direction: column;
@@ -8279,6 +8281,7 @@ html:has(.buy-now-modal[open]) {
     padding: 8px 16px 16px;
   }
 }
+
 .asm-head {
   display: flex;
   align-items: center;
@@ -8341,6 +8344,7 @@ html:has(.buy-now-modal[open]) {
     font-size: 15px;
   }
 }
+
 .asm-title {
   margin: 0;
   font-size: 24px;
@@ -8356,28 +8360,29 @@ html:has(.buy-now-modal[open]) {
 }
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   .asm-title {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
     justify-self: center;
   }
 }
 @media only screen and (min-width: 576px) and (max-width: 767px) {
   .asm-title {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
     justify-self: center;
   }
 }
 @media only screen and (min-width: 375px) and (max-width: 575px) {
   .asm-title {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
     justify-self: center;
   }
 }
 @media only screen and (max-width: 374px) {
   .asm-title {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
     justify-self: center;
   }
 }
+
 .asm-meta {
   display: flex;
   flex: 1;
@@ -8414,14 +8419,17 @@ html:has(.buy-now-modal[open]) {
     display: contents;
   }
 }
+
 .asm-meta-label {
   font-weight: 700;
   line-height: 20px;
   white-space: nowrap;
 }
+
 .asm-meta-value {
   white-space: nowrap;
 }
+
 .asm-link {
   outline: 2px solid transparent;
   outline-offset: 2px;
@@ -8440,9 +8448,11 @@ html:has(.buy-now-modal[open]) {
   outline: 3px solid #20485c;
   outline-offset: 2px;
 }
+
 .asm-link:hover {
   text-decoration: none;
 }
+
 .asm-scope {
   display: flex;
   align-items: center;
@@ -8474,6 +8484,7 @@ html:has(.buy-now-modal[open]) {
     max-width: none;
   }
 }
+
 .asm-radio {
   display: inline-flex;
   align-items: center;
@@ -8481,6 +8492,7 @@ html:has(.buy-now-modal[open]) {
   font-size: 16px;
   cursor: pointer;
 }
+
 .asm-radio input {
   width: 16px;
   height: 16px;
@@ -8488,11 +8500,13 @@ html:has(.buy-now-modal[open]) {
   accent-color: #20485c;
   cursor: pointer;
 }
+
 .asm-radio input:disabled,
 .asm-radio input:disabled + span {
   cursor: default;
   opacity: 0.6;
 }
+
 .asm-fields {
   position: relative;
   display: flex;
@@ -8533,6 +8547,7 @@ html:has(.buy-now-modal[open]) {
     padding: 12px 0 0;
   }
 }
+
 .asm-field {
   position: relative;
   flex: 0 1 344px;
@@ -8571,6 +8586,7 @@ html:has(.buy-now-modal[open]) {
     max-width: 100%;
   }
 }
+
 .asm-end {
   flex: 0 1 344px;
   width: auto;
@@ -8607,6 +8623,7 @@ html:has(.buy-now-modal[open]) {
     max-width: 100%;
   }
 }
+
 .asm-input {
   width: 100%;
   height: 42px;
@@ -8620,19 +8637,28 @@ html:has(.buy-now-modal[open]) {
   font-size: 16px;
   color: #414143;
 }
+
+.asm-input::-moz-placeholder {
+  color: #6a6a6a;
+  opacity: 1;
+}
+
 .asm-input::placeholder {
   color: #6a6a6a;
   opacity: 1;
 }
+
 .asm-input:focus {
   border-color: #20485c;
   box-shadow: inset 0 0 0 1px #20485c;
 }
+
 .asm-input:disabled {
   background-color: #fff;
   color: #414143;
   cursor: not-allowed;
 }
+
 .asm-field-label {
   position: absolute;
   top: -8px;
@@ -8645,21 +8671,26 @@ html:has(.buy-now-modal[open]) {
   color: #6a6a6a;
   pointer-events: none;
 }
+
 .asm-field--customer .asm-field-label {
   display: none;
 }
+
 .asm-field--customer.is-filled .asm-field-label,
 .asm-field--customer:focus-within .asm-field-label {
   display: block;
 }
+
 .asm.is-active .asm-input {
   background-color: #d3d4d4;
   color: #414143;
   cursor: default;
 }
+
 .asm.is-active .asm-field-label {
   background-color: #d3d4d4;
 }
+
 .asm-list {
   position: absolute;
   top: calc(100% + 4px);
@@ -8713,9 +8744,11 @@ html:has(.buy-now-modal[open]) {
     max-height: 300px;
   }
 }
+
 .asm-list[hidden] {
   display: none;
 }
+
 .asm-list--names {
   left: auto;
   right: 0;
@@ -8749,13 +8782,15 @@ html:has(.buy-now-modal[open]) {
     right: auto;
   }
 }
+
 .asm-option {
   outline: 2px solid transparent;
   outline-offset: 2px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 100px 40px 112px 116px;
   align-items: center;
-  column-gap: 12px;
+  -moz-column-gap: 12px;
+       column-gap: 12px;
   width: 100%;
   min-height: 38px;
   padding: 8px 12px;
@@ -8796,22 +8831,27 @@ html:has(.buy-now-modal[open]) {
     gap: 2px 12px;
   }
 }
+
 .asm-option:hover,
 .asm-option:focus-visible {
   background-color: #E2F3FF;
 }
+
 .asm-option:focus-visible {
   outline: 3px solid #20485c;
   outline-offset: -3px;
 }
+
 .asm-option--login {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 132px 96px;
 }
+
 .asm-option > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   .asm-option-name {
     flex-basis: 100%;
@@ -8836,6 +8876,7 @@ html:has(.buy-now-modal[open]) {
     font-weight: 600;
   }
 }
+
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   .asm-option-account,
   .asm-option-branch,
@@ -8880,12 +8921,15 @@ html:has(.buy-now-modal[open]) {
     color: #414143;
   }
 }
+
 .asm-option-source {
   text-decoration: underline;
 }
+
 .asm-list-create {
   padding: 8px 12px;
 }
+
 .asm-list-empty {
   padding: 8px 12px;
   font-size: 16px;
@@ -15126,17 +15170,51 @@ th[aria-sort=descending] .orders-sort-down {
   border-color: #CC0202;
   box-shadow: inset 0 0 0 1px #CC0202;
 }
-.bs-input--icon {
-  padding-right: 40px;
+.bs-control {
+  position: relative;
+}
+.bs-float {
+  display: none;
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  padding: 0 2px;
+  background-color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  color: #6a6a6a;
+  pointer-events: none;
+}
+.bs-input:not(:placeholder-shown) + .bs-float {
+  display: block;
+}
+.bs-field--scan {
+  display: flex;
+  align-items: center;
+}
+.bs-field--scan .bs-control {
+  flex: 1;
+  min-width: 0;
+}
+.bs-icon-link {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  flex-shrink: 0;
+  display: flex;
+  padding: 8px;
+  border-radius: 4px;
+}
+.bs-icon-link:focus-visible {
+  outline: 3px solid #20485c;
+  outline-offset: 2px;
+}
+.bs-icon-link:hover {
+  background-color: #E2F3FF;
 }
 .bs-icon {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  width: 24px;
-  height: 24px;
-  transform: translateY(-50%);
-  pointer-events: none;
+  display: block;
+  width: 28px;
+  height: 28px;
 }
 .bs-textarea {
   height: auto;
@@ -15163,4 +15241,198 @@ th[aria-sort=descending] .orders-sort-down {
   justify-content: center;
   gap: 16px 24px;
   padding-top: 4px;
+}
+.bs-buttons--review {
+  margin-top: -4px;
+  padding-top: 0;
+}
+
+.cam-body {
+  margin: 0;
+  background-color: #111;
+}
+.cam {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #111;
+  font-family: "Inter", sans-serif;
+  color: #fff;
+}
+.cam-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.cam-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variation-settings: "wght" 600;
+  color: #fff;
+}
+.cam-close {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  display: flex;
+  padding: 8px;
+  border-radius: 50%;
+}
+.cam-close:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.cam-close img {
+  filter: brightness(0) invert(1);
+}
+.cam-view {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #50565a 0%, #24292c 55%, #111 100%);
+}
+.cam-photo {
+  grid-area: 1 / 1;
+  width: min(68vw, 380px);
+  height: auto;
+  transform: rotate(-3deg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.cam-frame {
+  grid-area: 1 / 1;
+  position: relative;
+  width: min(84vw, 460px);
+  aspect-ratio: 2 / 1.15;
+  box-sizing: border-box;
+  border: 3px solid #f9e784;
+  border-radius: 16px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+}
+.cam-line {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 2px;
+  background-color: #CC0202;
+  box-shadow: 0 0 8px 2px rgba(204, 2, 2, 0.7);
+  animation: cam-scan 1.4s ease-in-out infinite alternate;
+}
+.cam.is-found .cam-frame {
+  border-color: #34c759;
+}
+.cam.is-found .cam-line {
+  display: none;
+}
+.cam-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 32px;
+}
+.cam-status {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+}
+.cam.is-found .cam-status {
+  font-weight: 600;
+  font-variation-settings: "wght" 600;
+  color: #8fe3a5;
+}
+.cam-cancel {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-size: 16px;
+  color: #fff;
+  text-decoration: underline;
+}
+.cam-cancel:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.cam-cancel:hover {
+  text-decoration: none;
+}
+@keyframes cam-scan {
+  from { top: 12%; }
+  to { top: 88%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cam-line { animation: none; }
+}
+
+.orders.si {
+  gap: 10px;
+}
+.si-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.si-view[hidden] {
+  display: none;
+}
+.si-table-wrap {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.si-table-wrap:focus-visible {
+  outline: 3px solid #20485c;
+  outline-offset: 2px;
+}
+.orders-table.si-table td {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.orders-table.si-table td.si-wrap {
+  min-width: 180px;
+  white-space: normal;
+}
+.si-empty-cell {
+  height: auto !important;
+  padding: 24px 8px 8px !important;
+  background: none !important;
+}
+.si-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+.si-actions .btn,
+.si-buttons .btn {
+  max-width: 100%;
+}
+.si-form .bs-input[readonly] {
+  background-color: #d3d4d4;
+}
+.si-form .bs-input[readonly] + .bs-float {
+  background-color: #d3d4d4;
+}
+.si-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px 24px;
+}
+@media only screen and (min-width: 375px) and (max-width: 575px) {
+  .si-buttons {
+    flex-direction: column;
+  }
+}
+@media only screen and (max-width: 374px) {
+  .si-buttons {
+    flex-direction: column;
+  }
 }

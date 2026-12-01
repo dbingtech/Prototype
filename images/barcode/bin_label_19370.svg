@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="190" viewBox="0 0 360 190" role="img" aria-label="Bin label barcode 19370">
+  <rect width="360" height="190" rx="6" fill="#fff"/>
+  <text x="24" y="30" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#000">EBC 1641 2RS</text>
+  <text x="336" y="30" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#414143" text-anchor="end">BIN A-14</text>
+  <g fill="#000">
+    <rect x="26" y="44" width="2" height="92"/>
+    <rect x="28" y="44" width="2" height="92"/>
+    <rect x="38" y="44" width="4" height="92"/>
+    <rect x="42" y="44" width="2" height="92"/>
+    <rect x="50" y="44" width="2" height="92"/>
+    <rect x="52" y="44" width="3" height="92"/>
+    <rect x="55" y="44" width="3" height="92"/>
+    <rect x="60" y="44" width="2" height="92"/>
+    <rect x="62" y="44" width="3" height="92"/>
+    <rect x="79" y="44" width="2" height="92"/>
+    <rect x="81" y="44" width="2" height="92"/>
+    <rect x="83" y="44" width="2" height="92"/>
+    <rect x="85" y="44" width="2" height="92"/>
+    <rect x="87" y="44" width="6" height="92"/>
+    <rect x="93" y="44" width="3" height="92"/>
+    <rect x="96" y="44" width="3" height="92"/>
+    <rect x="99" y="44" width="4" height="92"/>
+    <rect x="109" y="44" width="2" height="92"/>
+    <rect x="111" y="44" width="2" height="92"/>
+    <rect x="113" y="44" width="2" height="92"/>
+    <rect x="115" y="44" width="3" height="92"/>
+    <rect x="118" y="44" width="2" height="92"/>
+    <rect x="120" y="44" width="4" height="92"/>
+    <rect x="124" y="44" width="2" height="92"/>
+    <rect x="126" y="44" width="2" height="92"/>
+    <rect x="128" y="44" width="6" height="92"/>
+    <rect x="137" y="44" width="2" height="92"/>
+    <rect x="139" y="44" width="2" height="92"/>
+    <rect x="147" y="44" width="3" height="92"/>
+    <rect x="150" y="44" width="2" height="92"/>
+    <rect x="154" y="44" width="3" height="92"/>
+    <rect x="157" y="44" width="6" height="92"/>
+    <rect x="163" y="44" width="4" height="92"/>
+    <rect x="172" y="44" width="3" height="92"/>
+    <rect x="175" y="44" width="6" height="92"/>
+    <rect x="181" y="44" width="4" height="92"/>
+    <rect x="185" y="44" width="2" height="92"/>
+    <rect x="187" y="44" width="2" height="92"/>
+    <rect x="198" y="44" width="2" height="92"/>
+    <rect x="200" y="44" width="2" height="92"/>
+    <rect x="202" y="44" width="3" height="92"/>
+    <rect x="205" y="44" width="2" height="92"/>
+    <rect x="207" y="44" width="4" height="92"/>
+    <rect x="211" y="44" width="3" height="92"/>
+    <rect x="214" y="44" width="2" height="92"/>
+    <rect x="216" y="44" width="2" height="92"/>
+    <rect x="218" y="44" width="6" height="92"/>
+    <rect x="224" y="44" width="6" height="92"/>
+    <rect x="230" y="44" width="2" height="92"/>
+    <rect x="232" y="44" width="4" height="92"/>
+    <rect x="240" y="44" width="4" height="92"/>
+    <rect x="244" y="44" width="6" height="92"/>
+    <rect x="256" y="44" width="3" height="92"/>
+    <rect x="280" y="44" width="3" height="92"/>
+    <rect x="283" y="44" width="2" height="92"/>
+    <rect x="291" y="44" width="3" height="92"/>
+    <rect x="296" y="44" width="2" height="92"/>
+    <rect x="298" y="44" width="4" height="92"/>
+    <rect x="302" y="44" width="2" height="92"/>
+    <rect x="306" y="44" width="6" height="92"/>
+    <rect x="312" y="44" width="2" height="92"/>
+    <rect x="314" y="44" width="2" height="92"/>
+    <rect x="316" y="44" width="2" height="92"/>
+    <rect x="318" y="44" width="6" height="92"/>
+    <rect x="326" y="44" width="4" height="92"/>
+    <rect x="330" y="44" width="2" height="92"/>
+    <rect x="332" y="44" width="3" height="92"/>
+    <rect x="335" y="44" width="2" height="92"/>
+  </g>
+  <text x="180" y="166" font-family="Courier New, monospace" font-size="22" letter-spacing="6" fill="#000" text-anchor="middle">19370</text>
+</svg>

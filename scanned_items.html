@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="images/logos/Favicon.png" />
+    <link rel="stylesheet" type="text/css" href="dist/styles.css" />
+    <script src="app/js/script.js" async></script>
+    <title>Scanned Items: SS
+    </title>
+  </head>
+  <body>
+    <div id="header_SS"></div>
+    <div id="navbar_SS"></div>
+    <div id="breadcrumbs">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item breadcrumb-home"><a href="index_SS.html" aria-label="Home"><span class="breadcrumb-home-text">Home</span><img class="breadcrumb-home-icon-img" src="images/icons/breadcrumb/home_24.svg" alt="" width="24" height="24"></a></li>
+          <li class="breadcrumb-item"><a href="action_center.html">Action Center</a></li>
+          <li class="breadcrumb-item"><a href="barcode_scanner.html">Barcode Scanner</a></li>
+          <li class="breadcrumb-item active" aria-current="page" id="si_crumb">Scanned Items</li>
+        </ol>
+      </nav>
+    </div>
+
+    <div id="main">
+      <!-- Scanned Items (SmartSUPPLY), Figma "scanned items" (SmartSUPPLY - WIP). The Barcode Scanner's Save adds the item
+           here. The list lives in this browser tab only (sessionStorage, script.js): sample data, nothing goes to SAP.
+           A barcode opens its details (?item=<barcode>): Delete removes it; Edit opens Barcode and Quantity, then Save.
+           Submit sends the list (prototype: it confirms and empties the list). Styles in _scanned-items.scss. -->
+      <div class="orders si" id="scanned_items">
+        <section class="si-view" id="si_list_view" aria-labelledby="si_title">
+          <div class="wip-title-row">
+            <h1 class="page-title" id="si_title">Scanned Items</h1>
+            <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
+            <p class="account-wip">WIP</p>
+          </div>
+
+          <div class="si-table-wrap" role="region" aria-label="Scanned items table" tabindex="0">
+            <table class="orders-table si-table" id="si_table">
+              <caption class="pdp-visually-hidden">Scanned items</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Barcode</th>
+                  <th scope="col">Location ID</th>
+                  <th scope="col">Qty</th>
+                  <th scope="col">Scanned</th>
+                  <th scope="col">Mfr Part No</th>
+                  <th scope="col">Reorder Type</th>
+                  <th scope="col">Brand</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Part Info</th>
+                </tr>
+              </thead>
+              <!-- script.js fills the rows -->
+              <tbody id="si_rows"></tbody>
+              <tbody id="si_empty" hidden>
+                <tr><td class="si-empty-cell" colspan="9">No scanned items. <a class="orders-link" href="barcode_scanner.html">Scan an item</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="si-actions">
+            <button type="button" class="btn btn--primary btn--medium" id="si_submit">Submit</button>
+          </div>
+        </section>
+
+        <section class="si-view" id="si_detail_view" aria-labelledby="si_detail_title" hidden>
+          <div class="wip-title-row">
+            <h1 class="page-title" id="si_detail_title">Details for <span id="si_detail_code"></span></h1>
+            <p class="account-wip">WIP</p>
+          </div>
+
+          <!-- Read only (gray) until Edit opens Barcode and Quantity -->
+          <form class="bs-form si-form" id="si_form" novalidate>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_barcode">Barcode</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_barcode" autocomplete="off" readonly aria-describedby="si_error">
+                <span class="bs-float" aria-hidden="true">Barcode</span>
+              </div>
+            </div>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_qty">Quantity</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_qty" inputmode="numeric" autocomplete="off" readonly aria-describedby="si_error">
+                <span class="bs-float" aria-hidden="true">Quantity</span>
+              </div>
+            </div>
+            <p class="bs-error" id="si_error" hidden></p>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_scanned">Scanned</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_scanned" readonly>
+                <span class="bs-float" aria-hidden="true">Scanned</span>
+              </div>
+            </div>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_by">Scanned By</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_by" readonly>
+                <span class="bs-float" aria-hidden="true">Scanned By</span>
+              </div>
+            </div>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_mfr">MFR Part No.</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_mfr" readonly>
+                <span class="bs-float" aria-hidden="true">MFR Part No.</span>
+              </div>
+            </div>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_reorder">Reorder Type</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_reorder" readonly>
+                <span class="bs-float" aria-hidden="true">Reorder Type</span>
+              </div>
+            </div>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_brand">Brand</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="si_brand" readonly>
+                <span class="bs-float" aria-hidden="true">Brand</span>
+              </div>
+            </div>
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="si_part">Part Info</label>
+              <div class="bs-control">
+                <textarea class="bs-input bs-textarea" id="si_part" rows="4" readonly></textarea>
+                <span class="bs-float" aria-hidden="true">Part Info</span>
+              </div>
+            </div>
+
+            <div class="si-buttons">
+              <button type="button" class="btn btn--cancel btn--small" id="si_delete">Delete</button>
+              <!-- "Edit" opens Barcode and Quantity and becomes "Save" -->
+              <button type="button" class="btn btn--tertiary btn--medium" id="si_edit">Edit</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+    <div id="footer"></div>
+    <button type="button" class="back-to-top" id="back_to_top" aria-label="Back to top">
+      <img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32">
+    </button>
+  </body>
+</html>

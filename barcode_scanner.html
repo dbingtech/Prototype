@@ -24,8 +24,11 @@
 
     <div id="main">
       <!-- Barcode Scanner (SmartSUPPLY), Figma "barcode scanner" (SmartSUPPLY - WIP), opened from the Action Center's
-           yellow button. Scan a barcode (a scanner types it in and presses Enter, which moves on to the quantity), set
-           the quantity, then Save; Cancel goes back to the Action Center. Nothing is saved anywhere yet. During an
+           yellow button. Scan a barcode (a scanner types it in and presses Enter, which moves on to the quantity; or the
+           icon opens a mock camera that comes back with ?scan=<code> and fills the fields), set
+           the quantity, then Save and scan more, which adds the item to scanned_items.html (this browser tab only, sample
+           data) and clears the form for the next scan, or Save and Review, which adds it and opens that page; Cancel goes
+           back to the Action Center. During an
            Assisted Service Mode session the ASM bar shows above the header (script.js). Styles in _barcode-scanner.scss. -->
       <div class="orders bs" id="barcode_scanner">
         <div class="wip-title-row bs-title-row">
@@ -36,10 +39,15 @@
         <p class="bs-hint" id="bs_hint">Scan a barcode then enter the quantity</p>
 
         <form class="bs-form" id="bs_form" novalidate aria-describedby="bs_hint">
-          <div class="bs-field">
+          <!-- The field, then the barcode reader icon to its right: it opens the mock camera (barcode_camera.html).
+               Each field's name shows on its top border once it has a value (.bs-float, Figma "filled") -->
+          <div class="bs-field bs-field--scan">
             <label class="pdp-visually-hidden" for="bs_barcode">Scan Barcode</label>
-            <input type="text" class="bs-input bs-input--icon" id="bs_barcode" placeholder="Scan Barcode" autocomplete="off" aria-describedby="bs_barcode_error">
-            <img class="bs-icon" src="images/icons/action_center/barcode_28.svg" alt="" width="28" height="28">
+            <div class="bs-control">
+              <input type="text" class="bs-input" id="bs_barcode" placeholder="Scan Barcode" autocomplete="off" aria-describedby="bs_barcode_error">
+              <span class="bs-float" aria-hidden="true">Scan Barcode</span>
+            </div>
+            <a class="bs-icon-link" href="barcode_camera.html" aria-label="Scan with the camera"><img class="bs-icon" src="images/icons/action_center/barcode_28.svg" alt="" width="28" height="28"></a>
           </div>
           <p class="bs-error" id="bs_barcode_error" hidden>Scan or enter a barcode</p>
 
@@ -48,16 +56,28 @@
 
           <div class="bs-field">
             <label class="pdp-visually-hidden" for="bs_reorder">Reorder Type</label>
-            <input type="text" class="bs-input" id="bs_reorder" placeholder="Reorder Type" autocomplete="off">
+            <div class="bs-control">
+              <input type="text" class="bs-input" id="bs_reorder" placeholder="Reorder Type" autocomplete="off">
+              <span class="bs-float" aria-hidden="true">Reorder Type</span>
+            </div>
           </div>
           <div class="bs-field">
             <label class="pdp-visually-hidden" for="bs_part">Part Info</label>
-            <textarea class="bs-input bs-textarea" id="bs_part" placeholder="Part Info" rows="4"></textarea>
+            <div class="bs-control">
+              <textarea class="bs-input bs-textarea" id="bs_part" placeholder="Part Info" rows="4"></textarea>
+              <span class="bs-float" aria-hidden="true">Part Info</span>
+            </div>
           </div>
 
           <div class="bs-buttons">
             <a class="btn btn--cancel btn--small" href="action_center.html">Cancel</a>
-            <button type="submit" class="btn btn--primary btn--medium">Save</button>
+            <!-- Saves the item to the scanned items and clears the form for the next scan -->
+            <button type="submit" class="btn btn--tertiary btn--medium" id="bs_scan_more">Save and scan more</button>
+          </div>
+          <!-- Next line: saves the item and opens the scanned items (scanned_items.html). Enter in a field still means
+               Save and scan more (the first submit button). -->
+          <div class="bs-buttons bs-buttons--review">
+            <button type="submit" class="btn btn--primary btn--medium" id="bs_review">Save and Review</button>
           </div>
         </form>
         <p class="pdp-visually-hidden" id="bs_status" role="status"></p>

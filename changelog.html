@@ -50,6 +50,30 @@
       <p class="changelog-intro">One entry per commit, newest first. Each heading is the commit title (the commit time).</p>
 
       <!-- New entries go at the top, just below this line, before each commit. -->
+      <article class="changelog-entry" aria-labelledby="c_2026_12_01_15_12">
+        <h2 id="c_2026_12_01_15_12"><time datetime="2026-12-01T15:12">2026-12-01_15:12</time></h2>
+        <ul>
+          <li><strong>Barcode Scanner:</strong> the barcode icon moved to the right of the Scan Barcode field (28px with 8px padding).
+            <ul>
+              <li>Each field's name shows on its top border once it has a value (Figma "filled").</li>
+              <li>Save is now two buttons. "Save and scan more" saves the item and clears the form for the next scan; "Save and Review" saves it and opens Scanned Items. Evenly spaced when stacked on XSM.</li>
+            </ul>
+          </li>
+          <li><strong>Mock camera (new, barcode_camera.html):</strong> the barcode icon opens a placeholder camera, with no real camera.
+            <ul>
+              <li>A photo of a bin label "scans" for 2 seconds, then the frame turns green.</li>
+              <li>At 3 seconds it returns to the scanner with the fields filled (sample item 19370).</li>
+            </ul>
+          </li>
+          <li><strong>Scanned Items (new, scanned_items.html):</strong> from the Figma wireframe.
+            <ul>
+              <li>A table of saved scans (Barcode through Part Info) with Submit. It scrolls sideways on smaller screens.</li>
+              <li>A barcode opens "Details for …", read only, with Delete and Edit. Edit opens Barcode and Quantity and becomes Save.</li>
+              <li>The list is kept in the browser tab only (sample data). It starts with one sample row.</li>
+            </ul>
+          </li>
+        </ul>
+      </article>
       <article class="changelog-entry" aria-labelledby="c_2026_12_01_9_51">
         <h2 id="c_2026_12_01_9_51"><time datetime="2026-12-01T09:51">2026-12-01_9:51</time></h2>
         <ul>

@@ -51,18 +51,52 @@
     border-color: colors.$red;
     box-shadow: inset 0 0 0 1px colors.$red;
 }
-.bs-input--icon {
-    padding-right: 40px;
+// The field and its name on the top border (.bs-float)
+.bs-control {
+    position: relative;
 }
-// The barcode reader icon at the right end of Scan Barcode
-.bs-icon {
+// Once a field has a value its name moves to the top border (Figma "filled")
+.bs-float {
+    display: none;
     position: absolute;
-    top: 50%;
-    right: 8px;
-    width: 24px;
-    height: 24px;
-    transform: translateY(-50%);
+    top: -8px;
+    left: 12px;
+    padding: 0 2px;
+    background-color: colors.$white;
+    font-size: 14px;
+    line-height: 1;
+    color: colors.$medgray;
     pointer-events: none;
+}
+.bs-input:not(:placeholder-shown) + .bs-float {
+    display: block;
+}
+// Scan Barcode: the field, then the barcode reader icon (to the mock camera) at its right
+.bs-field--scan {
+    display: flex;
+    align-items: center;
+}
+.bs-field--scan .bs-control {
+    flex: 1;
+    min-width: 0;
+}
+// 28px icon with 8px around it (44px in all)
+.bs-icon-link {
+    @include focus.focus-ring-base;
+    flex-shrink: 0;
+    display: flex;
+    padding: 8px;
+    border-radius: 4px;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.bs-icon-link:hover {
+    background-color: colors.$tablerow;
+}
+.bs-icon {
+    display: block;
+    width: 28px;
+    height: 28px;
 }
 .bs-textarea {
     height: auto;
@@ -85,11 +119,16 @@
     width: 190px;
     max-width: 100%;
 }
-// Cancel (red) and Save, centered
+// Cancel (red) and Save and scan more, centered
 .bs-buttons {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 16px 24px;
     padding-top: 4px;
+}
+// Save and Review on the next line, 16px below (the same gap as when the row above wraps)
+.bs-buttons--review {
+    margin-top: -4px;
+    padding-top: 0;
 }
