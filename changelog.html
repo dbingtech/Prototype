@@ -50,6 +50,31 @@
       <p class="changelog-intro">One entry per commit, newest first. Each heading is the commit title (the commit time).</p>
 
       <!-- New entries go at the top, just below this line, before each commit. -->
+      <article class="changelog-entry" aria-labelledby="c_2026_12_01_9_51">
+        <h2 id="c_2026_12_01_9_51"><time datetime="2026-12-01T09:51">2026-12-01_9:51</time></h2>
+        <ul>
+          <li><strong>Assisted Service Mode (employee):</strong> new ASM bar from the Figma pattern library, above the header.
+            <ul>
+              <li>On index_EMP.html it is hidden until "Sign into Customer Account" (pre-header or hero).</li>
+              <li>Search a company (My Companies or All Companies), then pick a customer login. That starts the session and opens the Action Center.</li>
+              <li>The session timer counts down from 30:00, with Reset Timer.</li>
+              <li>While the session lasts, Smart Supply pages show the bar, locked. The header shows the company and the All menu greets the login.</li>
+              <li>End Session or the timeout goes back to index_EMP.html.</li>
+            </ul>
+          </li>
+          <li><strong>Action Center (SS):</strong> new action_center.html from the Figma wireframe.
+            <ul>
+              <li>A welcome with the customer logo; Filter By, Show All Accounts and Create Requisition.</li>
+              <li>A requisitions table that becomes an accordion list on mobile, with Go To Requisition and Send Reminder.</li>
+              <li>A sticky yellow button at the bottom right that opens the Barcode Scanner.</li>
+            </ul>
+          </li>
+          <li><strong>Barcode Scanner (SS):</strong> new barcode_scanner.html (Scan Item). It has Scan Barcode (Enter moves on to the quantity), a quantity pill, Reorder Type, Part Info, Cancel and Save. Save needs a barcode and clears the form for the next scan.</li>
+          <li><strong>B2C All menu:</strong> removed Invoices.</li>
+          <li><strong>Navbar loading:</strong> reworked so the side menu keeps working whichever navbar is loaded.</li>
+        </ul>
+      </article>
+
       <article class="changelog-entry" aria-labelledby="c_2026_11_18_13_45">
         <h2 id="c_2026_11_18_13_45"><time datetime="2026-11-18T13:45">2026-11-18_13:45</time></h2>
         <ul>

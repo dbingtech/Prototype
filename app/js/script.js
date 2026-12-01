@@ -8,6 +8,7 @@
             .then(response => response.text())
             .then(data => {
                 headerEl.innerHTML = data;
+                loadAsm(headerEl);  // Assisted Service Mode: employee home, or Smart Supply pages during a session
 
                 const quickOrderBtn = document.getElementById('quick_order_btn');
                 const qoDropdown = document.getElementById('qo-dropdown');
@@ -395,33 +396,39 @@
 
         // Load nav
         const navbarEl = document.querySelector('#navbar_SS, #navbar_punchout, #navbar_EMP, #navbar_B2B, #navbar_B2C, #navbar');
-        if (navbarEl) {
-        const navbarFile = navbarEl.id + '.html';
-        fetch(navbarFile)
+        // The side menu (All). Opening and closing look up the current menu, so they keep working when Assisted
+        // Service Mode swaps the navbar (loadNavbar below)
+        function openSideMenu() {
+            const sideMenu = document.getElementById('sideMenu');
+            if (!sideMenu) return;
+            sideMenu.classList.add('active');
+            document.getElementById('menuOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeSideMenu() {
+            const sideMenu = document.getElementById('sideMenu');
+            if (!sideMenu) return;
+            sideMenu.classList.remove('active');
+            document.getElementById('menuOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        // Loads a navbar file into the placeholder and wires it up: the page's own (navbar_B2B -> navbar_B2B.html),
+        // or another one (ASM: navbar_SS.html while signed into a customer account)
+        function loadNavbar(navbarFile) {
+            return fetch(navbarFile)
             .then(response => response.text())
             .then(data => {
+                closeSideMenu();
                 navbarEl.innerHTML = data;
+                // During an Assisted Service Mode session the Smart Supply All menu greets the customer login (initAsm)
+                const asmSession = readAsmSession();
+                const menuWelcome = document.querySelector('#sideMenu .menu-welcome');
+                if (asmSession && menuWelcome && navbarFile === 'navbar_SS.html') menuWelcome.textContent = 'Welcome, ' + asmSession.customer + '!';
 
-                const hamburger = document.getElementById('hamburger');
                 const sideMenu = document.getElementById('sideMenu');
-                const menuOverlay = document.getElementById('menuOverlay');
-                const closeMenu = document.getElementById('closeMenu');
-
-                function openMenu() {
-                    sideMenu.classList.add('active');
-                    menuOverlay.classList.add('active');
-                    document.body.style.overflow = 'hidden';
-                }
-
-                function closeMenuFunc() {
-                    sideMenu.classList.remove('active');
-                    menuOverlay.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-
-                hamburger.addEventListener('click', openMenu);
-                closeMenu.addEventListener('click', closeMenuFunc);
-                menuOverlay.addEventListener('click', closeMenuFunc);
+                document.getElementById('hamburger').addEventListener('click', openSideMenu);
+                document.getElementById('closeMenu').addEventListener('click', closeSideMenu);
+                document.getElementById('menuOverlay').addEventListener('click', closeSideMenu);
 
                 // Accordion sections (Products, Services, Knowledge, Material Control): the title toggles the list after it
                 sideMenu.querySelectorAll('.menu-section-items').forEach(function (items) {
@@ -435,18 +442,6 @@
                             this.classList.add('collapsed');
                         }
                     });
-                });
-
-                // The header's hamburger (MD and smaller) also opens the side menu. The header loads separately and
-                // can arrive after this navbar, so listen on the page rather than on the button itself
-                document.addEventListener('click', function (e) {
-                    if (e.target instanceof Element && e.target.closest('#sm-hamburger')) openMenu();
-                });
-
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && sideMenu.classList.contains('active')) {
-                        closeMenuFunc();
-                    }
                 });
 
                 const productScroll = document.getElementById('product-scroll');
@@ -472,6 +467,18 @@
                     updateScrollLeft();
                 }
             });
+        }
+        if (navbarEl) {
+            // The header's hamburger (MD and smaller) also opens the side menu. The header loads separately and
+            // can arrive after this navbar, so listen on the page rather than on the button itself
+            document.addEventListener('click', function (e) {
+                if (e.target instanceof Element && e.target.closest('#sm-hamburger')) openSideMenu();
+            });
+            document.addEventListener('keydown', function (e) {
+                const sideMenu = document.getElementById('sideMenu');
+                if (e.key === 'Escape' && sideMenu && sideMenu.classList.contains('active')) closeSideMenu();
+            });
+            loadNavbar(navbarEl.id + '.html');
         } // end if (navbarEl)
 
         // Load footer
@@ -2104,6 +2111,185 @@
             applyInvoices();
         } // end if (invoicesTable)
 
+        // Action Center (action_center.html), Figma "action center" (SmartSUPPLY). The table (LG+) is the source; the
+        // accordion list (MD and smaller) is built from it: requisition and status, then its details, Go To
+        // Requisition and Send Reminder. Filter By narrows to a status; unchecking Show All Accounts keeps this
+        // account's requisitions (the table's data-account). The welcome names the Assisted Service Mode login.
+        const acTable = document.getElementById('ac_table');
+        if (acTable) {
+            const acSession = readAsmSession();
+            if (acSession) document.getElementById('ac_user').textContent = acSession.customer;
+
+            const acBody = acTable.tBodies[0];
+            const acRows = Array.from(acBody.rows);
+            const acListEl = document.querySelector('#ac_list .orders-list-items');
+            const acStatus = document.getElementById('ac_status');
+            const acItemFor = new Map();
+            // List details: label and the table column it comes from (Pending On: the row's data-pending-on)
+            const acDetails = [['Date Created', 1], ['Work Order', 2], ['Requested By', 3], ['Items', 4], ['Total', 5], ['Account', 7], ['Pending On', -1]];
+            acRows.forEach(function (tr, i) {
+                const cells = tr.cells;
+                const reqNo = cells[0].textContent.trim();
+                const status = cells[6].textContent.trim();
+                const bodyId = 'ac_item_' + (i + 1);
+                const li = document.createElement('li');
+                li.className = 'orders-item ac-item';
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'orders-item-toggle ac-item-toggle';
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-controls', bodyId);
+                toggle.setAttribute('aria-label', 'Requisition ' + reqNo + ', ' + status);
+                toggle.innerHTML = '<span class="ac-item-no"></span><span class="ac-item-status"></span>' +
+                    '<img class="orders-item-chevron" src="images/icons/orders/chevron_24.svg" alt="" width="24" height="24">';
+                toggle.querySelector('.ac-item-no').textContent = reqNo;
+                toggle.querySelector('.ac-item-status').textContent = status;
+                const body = document.createElement('div');
+                body.className = 'orders-item-body';
+                body.id = bodyId;
+                body.hidden = true;
+                const dl = document.createElement('dl');
+                dl.className = 'orders-item-details';
+                acDetails.forEach(function (detail) {
+                    const row = document.createElement('div');
+                    row.className = 'orders-detail';
+                    const dt = document.createElement('dt');
+                    dt.textContent = detail[0];
+                    const dd = document.createElement('dd');
+                    if (detail[1] < 0) {
+                        if (tr.dataset.pendingOn) {
+                            const who = document.createElement('span');
+                            who.className = 'ac-pending-on';
+                            who.textContent = tr.dataset.pendingOn;
+                            dd.append(who);
+                        }
+                    } else {
+                        dd.textContent = cells[detail[1]].textContent.trim();
+                    }
+                    row.append(dt, dd);
+                    dl.append(row);
+                });
+                // Go To Requisition (no page yet) and Send Reminder
+                const actions = document.createElement('div');
+                actions.className = 'ac-item-actions';
+                actions.innerHTML = '<a class="ac-link" href="#">Go To Requisition</a><button type="button" class="ac-link ac-remind">Send Reminder</button>';
+                actions.querySelector('.ac-remind').setAttribute('aria-label', 'Send reminder for requisition ' + reqNo);
+                body.append(dl, actions);
+                toggle.addEventListener('click', function () {
+                    const open = toggle.getAttribute('aria-expanded') !== 'true';
+                    toggle.setAttribute('aria-expanded', String(open));
+                    body.hidden = !open;
+                });
+                li.append(toggle, body);
+                acListEl.append(li);
+                acItemFor.set(tr, li);
+            });
+            const setAllAc = function (open) {
+                acListEl.querySelectorAll('.orders-item-toggle').forEach(function (t) {
+                    t.setAttribute('aria-expanded', String(open));
+                    document.getElementById(t.getAttribute('aria-controls')).hidden = !open;
+                });
+            };
+            document.getElementById('ac_collapse_all').addEventListener('click', function () { setAllAc(false); });
+            document.getElementById('ac_expand_all').addEventListener('click', function () { setAllAc(true); });
+
+            // Send Reminder: no messaging yet, so it just confirms
+            acListEl.addEventListener('click', function (e) {
+                const btn = e.target.closest('.ac-remind');
+                if (!btn || btn.disabled) return;
+                btn.textContent = 'Reminder Sent';
+                btn.disabled = true;
+                acStatus.textContent = 'Reminder sent';
+            });
+
+            // Filter By (status) and Show All Accounts
+            const acFilter = document.getElementById('ac_filter');
+            const acAll = document.getElementById('ac_all_accounts');
+            const applyAc = function () {
+                const status = acFilter.value;
+                const account = acAll.checked ? '' : acTable.dataset.account;
+                let shown = 0;
+                let n = 0;
+                acRows.forEach(function (tr) {
+                    const match = (!status || tr.cells[6].textContent.trim() === status) && (!account || tr.cells[7].textContent.trim() === account);
+                    tr.hidden = !match;
+                    acItemFor.get(tr).hidden = !match;
+                    if (match) { shown++; tr.classList.toggle('is-alt', n++ % 2 === 0); }
+                });
+                document.getElementById('ac_table_empty').hidden = shown > 0;
+                document.getElementById('ac_list_empty').hidden = shown > 0;
+                document.getElementById('ac_pagination').hidden = shown === 0;
+                acStatus.textContent = shown + (shown === 1 ? ' requisition' : ' requisitions') + ' shown';
+            };
+            acFilter.addEventListener('change', applyAc);
+            acAll.addEventListener('change', applyAc);
+            applyAc();
+            acStatus.textContent = '';
+        } // end if (acTable)
+
+        // Barcode Scanner (barcode_scanner.html), Figma "barcode scanner" (SmartSUPPLY). A scanner types the barcode
+        // and presses Enter: that moves on to the quantity instead of submitting. Save needs a barcode; it confirms
+        // and clears the form for the next scan (nothing is stored yet). The pill's trash (at 1) clears the item.
+        const bsForm = document.getElementById('bs_form');
+        if (bsForm) {
+            const bsBarcode = document.getElementById('bs_barcode');
+            const bsError = document.getElementById('bs_barcode_error');
+            const bsStatus = document.getElementById('bs_status');
+            const bsPill = buildQtyPill('the item');
+            bsPill.setAttribute('aria-label', 'Quantity');
+            document.getElementById('bs_qty').append(bsPill);
+            const bsQtyInput = bsPill.querySelector('.plp-qty-input');
+            const setBsQty = function (qty) {
+                renderQtyPill(bsPill, qty);
+                if (qty <= 1) bsPill.querySelector('.plp-qty-minus').setAttribute('aria-label', 'Clear the item');
+            };
+            const showBsError = function (on) {
+                bsError.hidden = !on;
+                if (on) bsBarcode.setAttribute('aria-invalid', 'true');
+                else bsBarcode.removeAttribute('aria-invalid');
+            };
+            const clearBs = function () {
+                bsForm.reset();
+                setBsQty(1);
+                showBsError(false);
+                bsBarcode.focus();
+            };
+            setBsQty(1);
+
+            bsPill.querySelector('.plp-qty-minus').addEventListener('click', function () {
+                const qty = parseInt(bsPill.dataset.qty, 10);
+                if (qty > 1) { setBsQty(qty - 1); return; }
+                clearBs();
+                bsStatus.textContent = 'Item cleared';
+            });
+            bsPill.querySelector('.plp-qty-plus').addEventListener('click', function () {
+                setBsQty(parseInt(bsPill.dataset.qty, 10) + 1);
+            });
+            bsQtyInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bsQtyInput.blur(); } });
+            bsQtyInput.addEventListener('change', function () {
+                const typed = bsQtyInput.value.trim();
+                if (!/^[0-9]+$/.test(typed) || parseInt(typed, 10) < 1) { bsQtyInput.value = bsPill.dataset.qty; return; }
+                setBsQty(parseInt(typed, 10));
+            });
+
+            bsBarcode.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                if (bsBarcode.value.trim()) { showBsError(false); bsQtyInput.focus(); bsQtyInput.select(); }
+                else showBsError(true);
+            });
+            bsBarcode.addEventListener('input', function () { if (bsBarcode.value.trim()) showBsError(false); });
+
+            bsForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!bsBarcode.value.trim()) { showBsError(true); bsBarcode.focus(); return; }
+                const saved = bsBarcode.value.trim() + ', quantity ' + bsPill.dataset.qty;
+                clearBs();
+                showPageMessage('Item saved');
+                bsStatus.textContent = 'Saved ' + saved + '. Ready for the next scan.';
+            });
+        } // end if (bsForm)
+
         // Prototype only (orders_B2B.html, quotes_B2B.html, invoices_B2B.html): the corner switches (.proto-toggle)
         // show or hide the Account and Branch fields, each on its own (data-proto-target = the field's id). A hidden
         // filtering field (data-filter) is emptied ("All"), so the list isn't narrowed by something you can't see. With
@@ -3284,6 +3470,288 @@
             });
         } // end if (availScopeEl)
 
+
+// Assisted Service Mode (ASM), Figma "ASM" (DS - Pattern Lib 1); markup in asm.html, styles in _asm.scss.
+// On the employee home (index_EMP.html) it opens from "Sign into Customer Account" (pre-header or hero) and is
+// hidden on every page load until then. The employee picks a company, then one of its customer logins; that starts
+// the session and goes to the customer's Action Center (action_center.html). Smart Supply pages show the bar,
+// active and locked, for as long as the session lasts: the timer counts down from 30:00 (Reset Timer starts it
+// over); at 0:00 or End Session the session ends and the employee is back on index_EMP.html. The session is kept
+// for this browser tab (sessionStorage). Sample companies and logins below, not live SAP data.
+
+// The current session ({ company: { name, account }, customer, endsAt }), or null
+function readAsmSession() {
+    try {
+        const session = JSON.parse(sessionStorage.getItem('bdi_asm') || 'null');
+        return session && session.company && session.customer && session.endsAt > Date.now() ? session : null;
+    } catch (e) { return null; }
+}
+function saveAsmSession(session) {
+    try {
+        if (session) sessionStorage.setItem('bdi_asm', JSON.stringify(session));
+        else sessionStorage.removeItem('bdi_asm');
+    } catch (e) { /* not kept: the next page starts without a session */ }
+}
+// Called once the header is in the page: puts the bar above it where it belongs
+function loadAsm(headerEl) {
+    const employee = headerEl.id === 'header_EMP';
+    if (employee) saveAsmSession(null);  // the employee home always starts with no customer session
+    else if (headerEl.id !== 'header_SS' || !readAsmSession()) return;
+    fetch('asm.html')
+        .then(response => response.text())
+        .then(function (html) {
+            headerEl.insertAdjacentHTML('afterbegin', html);
+            initAsm(employee);
+        });
+}
+
+function initAsm(employee) {
+    const asm = document.getElementById('asm');
+    const companyInput = document.getElementById('asm_company');
+    const companyField = document.getElementById('asm_company_field');
+    const companyList = document.getElementById('asm_company_list');
+    const customerInput = document.getElementById('asm_customer');
+    const customerField = document.getElementById('asm_customer_field');
+    const customerList = document.getElementById('asm_customer_list');
+    const timerEl = document.getElementById('asm_timer');
+    const statusEl = document.getElementById('asm_status');
+    const accountName = document.getElementById('account_name');
+    const scopeRadios = Array.from(asm.querySelectorAll('input[name="asm_scope"]'));
+    const SESSION_MS = 30 * 60 * 1000;
+
+    // name, account, branch, city, program, one of "My Companies" (mine)
+    const companies = [
+        ['American Aerogel Corp', '0001027411', '1027', 'Rochester, NY', 'My Companies', true],
+        ['American Aerogel Corp', '0001021388', '1021', 'Akron, OH', 'My Companies', true],
+        ['American Airlines', '0001089025', '1089', 'Fort Worth, TX', 'My Companies', true],
+        ['American Airlines Buffalo-Coupa', '0001051377', '1051', 'Buffalo, NY', 'Smart Supply', true],
+        ['American Airlines Chicago Facility', '0001039204', '1039', 'Chicago, IL', 'My Companies', true],
+        ['Avengers, LTD', '0001039876', '1039', 'New York, NY', 'My Companies', true],
+        ['Atlas Machine Works', '0001062415', '1062', 'Toledo, OH', 'All Companies', false],
+        ['Allied Gear & Drive', '0001074480', '1074', 'Erie, PA', 'All Companies', false],
+        ['Stark Enterprises', '0001016357', '1001', 'Cleveland, OH', 'All Companies', false]
+    ];
+    // name, email, role, last sign-in
+    const logins = [
+        ['Steve Rogers', 'srogers@avengers.com', 'admin', '11/24/2026'],
+        ['Tony Stark', 'tstark@avengers.com', 'admin', '11/20/2026'],
+        ['Thor Odinson', 'todinson@avengers.com', '', '10/30/2026'],
+        ['Nick Fury', 'nfury@avengers.com', 'admin', '11/12/2026'],
+        ['Natasha Romanoff', 'nromanoff@avengers.com', '', '09/18/2026'],
+        ['BDI Admin', 'admin@bdiworldwide.com', 'approver, admin', '11/30/2026']
+    ];
+
+    let state = { open: false, company: null, customer: null, endsAt: 0 };
+    let tick = null;
+
+    // ---- Timer
+    const showTime = function () {
+        const left = Math.max(0, state.endsAt - Date.now());
+        const secs = Math.ceil(left / 1000);
+        timerEl.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+        if (left <= 0) endSession('Assisted Service Mode timed out');
+    };
+    const startTimer = function (reset) {
+        if (reset || !state.endsAt) state.endsAt = Date.now() + SESSION_MS;
+        if (!employee) saveAsmSession({ company: state.company, customer: state.customer, endsAt: state.endsAt });
+        clearInterval(tick);
+        tick = setInterval(showTime, 1000);
+        showTime();
+    };
+
+    // ---- Lists
+    const openList = function (input, list, open) {
+        list.hidden = !open;
+        input.setAttribute('aria-expanded', String(open));
+    };
+    const cell = function (cls, text) {
+        const span = document.createElement('span');
+        span.className = cls;
+        span.textContent = text;
+        return span;
+    };
+    const renderCompanies = function () {
+        const q = companyInput.value.trim().toLowerCase();
+        const all = scopeRadios.find(function (r) { return r.checked; }).value === 'all';
+        const matches = companies.filter(function (c) {
+            return (all || c[5]) && (!q || c[0].toLowerCase().includes(q) || c[1].includes(q));
+        });
+        companyList.innerHTML = '';
+        matches.forEach(function (c) {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'asm-option';
+            btn.dataset.account = c[1];
+            btn.setAttribute('aria-label', c[0] + ', account ' + c[1] + ', branch ' + c[2] + ', ' + c[3] + ', ' + c[4]);
+            btn.append(cell('asm-option-name', c[0]), cell('asm-option-account', c[1]), cell('asm-option-branch', c[2]),
+                cell('asm-option-city', c[3]), cell('asm-option-source', c[4]));
+            li.append(btn);
+            companyList.append(li);
+        });
+        if (!matches.length) {
+            const li = document.createElement('li');
+            li.className = 'asm-list-empty';
+            li.textContent = all ? 'No companies found' : 'No companies found in My Companies. Try All Companies.';
+            companyList.append(li);
+        }
+        statusEl.textContent = matches.length + (matches.length === 1 ? ' company' : ' companies') + ' found';
+    };
+    const renderLogins = function () {
+        const q = customerInput.value.trim().toLowerCase();
+        customerList.innerHTML = '';
+        logins.filter(function (l) { return !q || l[0].toLowerCase().includes(q) || l[1].includes(q); }).forEach(function (l) {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'asm-option asm-option--login';
+            btn.dataset.name = l[0];
+            btn.setAttribute('aria-label', l[0] + ', ' + l[1] + (l[2] ? ', ' + l[2] : '') + ', last signed in ' + l[3]);
+            btn.append(cell('asm-option-name', l[0]), cell('asm-option-email', l[1]), cell('asm-option-role', l[2]), cell('asm-option-date', l[3]));
+            li.append(btn);
+            customerList.append(li);
+        });
+        // New logins for this company (no flow yet: the Register page)
+        const create = document.createElement('li');
+        create.className = 'asm-list-create';
+        create.innerHTML = '<a class="asm-link" href="register.html">Create New Customer</a>';
+        customerList.append(create);
+    };
+
+    // ---- State -> the bar
+    const render = function () {
+        asm.hidden = !state.open;
+        const active = !!(state.company && state.customer);
+        asm.classList.toggle('is-active', active);
+        companyInput.value = state.company ? state.company.name : companyInput.value;
+        companyInput.disabled = active;
+        customerInput.disabled = !state.company || active;
+        customerInput.value = state.customer || (state.company ? customerInput.value : '');
+        customerField.classList.toggle('is-filled', !!customerInput.value);
+        scopeRadios.forEach(function (r) { r.disabled = active; });
+        if (accountName && active) accountName.textContent = state.company.name;  // Smart Supply pages: the customer
+        if (!state.open) { openList(companyInput, companyList, false); openList(customerInput, customerList, false); }
+    };
+    const openAsm = function () {
+        if (!state.open) {
+            state = { open: true, company: null, customer: null, endsAt: 0 };
+            companyInput.value = '';
+            customerInput.value = '';
+        }
+        render();
+        startTimer(false);
+        asm.scrollIntoView({ block: 'start' });
+        if (!companyInput.disabled) companyInput.focus();
+    };
+    function endSession(message) {
+        clearInterval(tick);
+        if (!employee) {
+            saveAsmSession(null);
+            window.location.href = 'index_EMP.html';
+            return;
+        }
+        state = { open: false, company: null, customer: null, endsAt: 0 };
+        companyInput.value = '';
+        customerInput.value = '';
+        render();
+        // Back to an opener: the pre-header link, or the hero button where the pre-header is hidden (MD and smaller)
+        const opener = Array.from(document.querySelectorAll('[data-asm-open]')).find(function (el) { return el.offsetParent; });
+        if (opener) opener.focus();
+        statusEl.textContent = message || 'Assisted Service Mode ended';
+    }
+
+    // ---- Events
+    document.addEventListener('click', function (e) {
+        if (!(e.target instanceof Element)) return;
+        if (employee && e.target.closest('[data-asm-open]')) { e.preventDefault(); openAsm(); return; }
+        // A click outside a field closes its list (unless that click just moved focus into the field: picking a
+        // company focuses Customer ID and opens its list)
+        if (!e.target.closest('#asm_company_field') && document.activeElement !== companyInput) openList(companyInput, companyList, false);
+        if (!e.target.closest('#asm_customer_field') && document.activeElement !== customerInput) openList(customerInput, customerList, false);
+    });
+    document.getElementById('asm_end').addEventListener('click', function () { endSession(); });
+    document.getElementById('asm_reset_timer').addEventListener('click', function () {
+        startTimer(true);
+        statusEl.textContent = 'Session timer reset to 30 minutes';
+    });
+
+    // The company list opens on a click in the field (or typing, or Down), not just because the field has focus:
+    // opening the bar puts the cursor here without opening it
+    companyInput.addEventListener('click', function () { renderCompanies(); openList(companyInput, companyList, true); });
+    companyInput.addEventListener('input', function () {
+        // Changing the company drops the chosen one and its login
+        state.company = null;
+        state.customer = null;
+        customerInput.value = '';
+        render();
+        renderCompanies();
+        openList(companyInput, companyList, true);
+    });
+    // My Companies / All Companies: refreshes the list if it's open
+    scopeRadios.forEach(function (r) {
+        r.addEventListener('change', function () {
+            if (!companyList.hidden) renderCompanies();
+        });
+    });
+    companyList.addEventListener('click', function (e) {
+        const opt = e.target.closest('.asm-option');
+        if (!opt) return;
+        const c = companies.find(function (x) { return x[1] === opt.dataset.account; });
+        state.company = { name: c[0], account: c[1] };
+        state.customer = null;
+        openList(companyInput, companyList, false);
+        render();
+        customerInput.focus();
+    });
+
+    customerInput.addEventListener('focus', function () { renderLogins(); openList(customerInput, customerList, true); });
+    customerInput.addEventListener('input', function () {
+        customerField.classList.toggle('is-filled', !!customerInput.value);
+        renderLogins();
+        openList(customerInput, customerList, true);
+    });
+    customerList.addEventListener('click', function (e) {
+        const opt = e.target.closest('.asm-option');
+        if (!opt) return;
+        state.customer = opt.dataset.name;
+        openList(customerInput, customerList, false);
+        render();
+        statusEl.textContent = 'Signed in to ' + state.company.name + ' as ' + state.customer;
+        // The session goes on in the customer's Smart Supply site, starting at its Action Center
+        saveAsmSession({ company: state.company, customer: state.customer, endsAt: state.endsAt });
+        window.location.href = 'action_center.html';
+    });
+
+    // Keyboard: Down from a field goes into its list; Up/Down move; Escape closes and returns to the field
+    [[companyInput, companyList], [customerInput, customerList]].forEach(function (pair) {
+        const input = pair[0];
+        const list = pair[1];
+        const items = function () { return Array.from(list.querySelectorAll('.asm-option, .asm-list-create a')); };
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown' && list.hidden && input === companyInput) {  // Down opens the closed company list
+                e.preventDefault();
+                renderCompanies();
+                openList(companyInput, companyList, true);
+                return;
+            }
+            if (e.key === 'ArrowDown' && !list.hidden && items().length) { e.preventDefault(); items()[0].focus(); }
+            if (e.key === 'Escape') openList(input, list, false);
+        });
+        list.addEventListener('keydown', function (e) {
+            const all = items();
+            const i = all.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown') { e.preventDefault(); if (i < all.length - 1) all[i + 1].focus(); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? all[i - 1] : input).focus(); }
+            if (e.key === 'Escape') { openList(input, list, false); input.focus(); }
+        });
+    });
+
+    // Employee home: hidden until "Sign into Customer Account". Smart Supply page: the session, active
+    const session = employee ? null : readAsmSession();
+    if (session) state = { open: true, company: session.company, customer: session.customer, endsAt: session.endsAt };
+    render();
+    if (session) startTimer(false);
+}
 
 // function focusSearchField (){
 //     const searchfield = document.getElementsByClassName("search-field").focus();

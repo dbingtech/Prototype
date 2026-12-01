@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="images/logos/Favicon.png" />
+    <link rel="stylesheet" type="text/css" href="dist/styles.css" />
+    <script src="app/js/script.js" async></script>
+    <title>Barcode Scanner: SS
+    </title>
+  </head>
+  <body>
+    <div id="header_SS"></div>
+    <div id="navbar_SS"></div>
+    <div id="breadcrumbs">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item breadcrumb-home"><a href="index_SS.html" aria-label="Home"><span class="breadcrumb-home-text">Home</span><img class="breadcrumb-home-icon-img" src="images/icons/breadcrumb/home_24.svg" alt="" width="24" height="24"></a></li>
+          <li class="breadcrumb-item"><a href="action_center.html">Action Center</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Barcode Scanner</li>
+        </ol>
+      </nav>
+    </div>
+
+    <div id="main">
+      <!-- Barcode Scanner (SmartSUPPLY), Figma "barcode scanner" (SmartSUPPLY - WIP), opened from the Action Center's
+           yellow button. Scan a barcode (a scanner types it in and presses Enter, which moves on to the quantity), set
+           the quantity, then Save; Cancel goes back to the Action Center. Nothing is saved anywhere yet. During an
+           Assisted Service Mode session the ASM bar shows above the header (script.js). Styles in _barcode-scanner.scss. -->
+      <div class="orders bs" id="barcode_scanner">
+        <div class="wip-title-row bs-title-row">
+          <h1 class="page-title">Scan Item</h1>
+          <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
+          <p class="account-wip">WIP</p>
+        </div>
+        <p class="bs-hint" id="bs_hint">Scan a barcode then enter the quantity</p>
+
+        <form class="bs-form" id="bs_form" novalidate aria-describedby="bs_hint">
+          <div class="bs-field">
+            <label class="pdp-visually-hidden" for="bs_barcode">Scan Barcode</label>
+            <input type="text" class="bs-input bs-input--icon" id="bs_barcode" placeholder="Scan Barcode" autocomplete="off" aria-describedby="bs_barcode_error">
+            <img class="bs-icon" src="images/icons/action_center/barcode_28.svg" alt="" width="28" height="28">
+          </div>
+          <p class="bs-error" id="bs_barcode_error" hidden>Scan or enter a barcode</p>
+
+          <!-- Quantity pill (script.js, the PLP pill): the trash at 1 clears the item -->
+          <div class="bs-qty" id="bs_qty"></div>
+
+          <div class="bs-field">
+            <label class="pdp-visually-hidden" for="bs_reorder">Reorder Type</label>
+            <input type="text" class="bs-input" id="bs_reorder" placeholder="Reorder Type" autocomplete="off">
+          </div>
+          <div class="bs-field">
+            <label class="pdp-visually-hidden" for="bs_part">Part Info</label>
+            <textarea class="bs-input bs-textarea" id="bs_part" placeholder="Part Info" rows="4"></textarea>
+          </div>
+
+          <div class="bs-buttons">
+            <a class="btn btn--cancel btn--small" href="action_center.html">Cancel</a>
+            <button type="submit" class="btn btn--primary btn--medium">Save</button>
+          </div>
+        </form>
+        <p class="pdp-visually-hidden" id="bs_status" role="status"></p>
+      </div>
+    </div>
+    <div id="footer"></div>
+    <button type="button" class="back-to-top" id="back_to_top" aria-label="Back to top">
+      <img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32">
+    </button>
+  </body>
+</html>

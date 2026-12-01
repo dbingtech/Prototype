@@ -1,0 +1,319 @@
+@use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
+@use '../globals/responsive' as *;
+
+// Assisted Service Mode (header_EMP.html, above the header), Figma "ASM" (DS - Pattern Lib 1).
+// Desktop (LG and up): title and session details on one line over a BDI blue rule, the scope radios, then the
+// company, customer and End Session in a row. MD and smaller (Figma "mobile"): everything stacked.
+.asm {
+    position: relative;
+    z-index: 150;
+    background-color: colors.$lightgray03;
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    color: colors.$text;
+}
+.asm[hidden] {
+    display: none;
+}
+.asm-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 8px 32px;
+    box-sizing: border-box;
+    @include md { padding: 8px 24px 16px; }
+    @include sm { padding: 8px 16px 16px; }
+    @include xsm { padding: 8px 16px 16px; }
+}
+// Desktop: one line. Stacked: the title, then the two detail rows sharing three centered columns
+.asm-head {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 0;
+    box-sizing: border-box;
+    border-bottom: 3px solid colors.$bdiblue;
+    @include lg { gap: 24px; }
+    @include md { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; gap: 16px 24px; max-width: none; padding: 4px 0 12px; border-bottom-color: colors.$medgray; }
+    @include sm { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; gap: 16px 24px; max-width: none; padding: 4px 0 12px; border-bottom-color: colors.$medgray; }
+    @include xsm { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; gap: 16px 12px; max-width: none; padding: 4px 0 12px; border-bottom-color: colors.$medgray; font-size: 15px; }
+}
+.asm-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: normal;
+    color: colors.$bdiblue;
+    white-space: nowrap;
+    @include lg { font-size: 20px; }
+    @include md { grid-column: 1 / -1; justify-self: center; }
+    @include sm { grid-column: 1 / -1; justify-self: center; }
+    @include xsm { grid-column: 1 / -1; justify-self: center; }
+}
+// Label | value | link: spread out on desktop; stacked, they fill the three columns of the head
+.asm-meta {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: inherit;
+    @include lg { gap: 12px; padding: 0; }
+    @include md { display: contents; }
+    @include sm { display: contents; }
+    @include xsm { display: contents; }
+}
+.asm-meta-label {
+    font-weight: 700;
+    line-height: 20px;
+    white-space: nowrap;
+}
+.asm-meta-value {
+    white-space: nowrap;
+}
+// Reset Timer, Sign Out, Create New Customer
+.asm-link {
+    @include focus.focus-ring-base;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: inherit;
+    color: colors.$text;
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.asm-link:hover {
+    text-decoration: none;
+}
+// My Companies / All Companies, lined up with the title row
+.asm-scope {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4px 0;
+    box-sizing: border-box;
+    border: none;
+    @include md { max-width: none; }
+    @include sm { max-width: none; }
+    @include xsm { max-width: none; }
+}
+.asm-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+.asm-radio input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: colors.$bdiblue;
+    cursor: pointer;
+}
+.asm-radio input:disabled,
+.asm-radio input:disabled + span {
+    cursor: default;
+    opacity: 0.6;
+}
+// Company | Customer ID | End Session, 344px each (narrower on LG); stacked when smaller
+.asm-fields {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px 0;
+    @include md { flex-direction: column; align-items: stretch; gap: 24px; padding: 12px 0 0; }
+    @include sm { flex-direction: column; align-items: stretch; gap: 24px; padding: 12px 0 0; }
+    @include xsm { flex-direction: column; align-items: stretch; gap: 24px; padding: 12px 0 0; }
+}
+// LG: the lists hang from the whole row (the fields are too far right for a 733px list)
+.asm-field {
+    position: relative;
+    flex: 0 1 344px;
+    min-width: 0;
+    @include lg { position: static; }
+    @include md { flex: none; width: 432px; max-width: 100%; }
+    @include sm { flex: none; width: 432px; max-width: 100%; }
+    @include xsm { flex: none; width: 432px; max-width: 100%; }
+}
+.asm-end {
+    flex: 0 1 344px;
+    width: auto;
+    @include md { flex: none; align-self: center; width: 344px; max-width: 100%; }
+    @include sm { flex: none; align-self: center; width: 344px; max-width: 100%; }
+    @include xsm { flex: none; align-self: center; width: 344px; max-width: 100%; }
+}
+// Outlined field, label on the top border (as the Orders search field)
+.asm-input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 4px 4px 4px 12px;
+    background-color: colors.$white;
+    border: 1px solid colors.$medgray;
+    border-radius: 4px;
+    outline: none;
+    font-family: inherit;
+    font-size: 16px;
+    color: colors.$darkgray;
+}
+.asm-input::placeholder {
+    color: colors.$medgray;
+    opacity: 1;
+}
+.asm-input:focus {
+    border-color: colors.$bdiblue;
+    box-shadow: inset 0 0 0 1px colors.$bdiblue;
+}
+// Customer ID waits for a company: looks the same, just not usable yet
+.asm-input:disabled {
+    background-color: colors.$white;
+    color: colors.$darkgray;
+    cursor: not-allowed;
+}
+.asm-field-label {
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    z-index: 1;
+    padding: 0 2px;
+    background-color: colors.$white;
+    font-size: 14px;
+    line-height: 1;
+    color: colors.$medgray;
+    pointer-events: none;
+}
+// Customer ID: its placeholder until there is a value
+.asm-field--customer .asm-field-label {
+    display: none;
+}
+.asm-field--customer.is-filled .asm-field-label,
+.asm-field--customer:focus-within .asm-field-label {
+    display: block;
+}
+// Active session: both fields locked, gray (Figma "ASM | active")
+.asm.is-active .asm-input {
+    background-color: colors.$lightgray01;
+    color: colors.$darkgray;
+    cursor: default;
+}
+.asm.is-active .asm-field-label {
+    background-color: colors.$lightgray01;
+}
+// Companies and customer logins (Figma "Drop-down"): about six rows, then it scrolls
+.asm-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 60;
+    width: 733px;
+    max-width: calc(100vw - 32px);
+    max-height: 236px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    background-color: colors.$white;
+    border: 1px solid colors.$medgray70;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    scrollbar-width: thin;
+    scrollbar-color: colors.$medgray70 colors.$lightgray03;
+    @include lg { right: 0; width: auto; max-width: none; }
+    @include md { width: 100%; max-width: none; max-height: 300px; }
+    @include sm { width: 100%; max-width: none; max-height: 300px; }
+    @include xsm { width: 100%; max-width: none; max-height: 300px; }
+}
+.asm-list[hidden] {
+    display: none;
+}
+// Logins open to the left, so they stay on screen
+.asm-list--names {
+    left: auto;
+    right: 0;
+    @include lg { left: 0; }
+    @include md { left: 0; right: auto; }
+    @include sm { left: 0; right: auto; }
+    @include xsm { left: 0; right: auto; }
+}
+.asm-option {
+    @include focus.focus-ring-base;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 100px 40px 112px 116px;
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 16px;
+    color: colors.$text;
+    text-align: left;
+    cursor: pointer;
+    @include md { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+    @include sm { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+    @include xsm { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+}
+.asm-option:hover,
+.asm-option:focus-visible {
+    background-color: colors.$tablerow;
+}
+.asm-option:focus-visible {
+    outline: 3px solid colors.$bdiblue;
+    outline-offset: -3px;
+}
+.asm-option--login {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 132px 96px;
+}
+.asm-option > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.asm-option-name {
+    @include md { flex-basis: 100%; font-weight: 600; }
+    @include sm { flex-basis: 100%; font-weight: 600; }
+    @include xsm { flex-basis: 100%; font-weight: 600; }
+}
+.asm-option-account,
+.asm-option-branch,
+.asm-option-city,
+.asm-option-email,
+.asm-option-role,
+.asm-option-date {
+    @include md { font-size: 14px; color: colors.$darkgray; }
+    @include sm { font-size: 14px; color: colors.$darkgray; }
+    @include xsm { font-size: 14px; color: colors.$darkgray; }
+}
+// Which list the company comes from (My Companies, Smart Supply)
+.asm-option-source {
+    text-decoration: underline;
+}
+.asm-list-create {
+    padding: 8px 12px;
+}
+.asm-list-empty {
+    padding: 8px 12px;
+    font-size: 16px;
+    color: colors.$darkgray;
+}

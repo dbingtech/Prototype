@@ -1,0 +1,174 @@
+@use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
+@use '../globals/responsive' as *;
+
+// Action Center (action_center.html), Figma "action center" (SmartSUPPLY). Built on the Orders page
+// (_orders.scss: .orders, table, accordion list, pagination) and the Quotes list tools (_quotes.scss).
+// Welcome (the ASM login) | the customer logo, under a light rule
+.action-center .ac-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 36px 32px 12px;
+    border-top: 1px solid colors.$lightgray02;
+    @include md { padding: 28px 32px 12px; }
+    @include sm { padding: 28px 16px 12px; }
+    @include xsm { flex-direction: column; gap: 8px; padding: 20px 0 4px; }
+}
+.ac-welcome {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    font-variation-settings: "wght" 600;
+    line-height: 32px;
+    color: colors.$bdiblue;
+    @include xsm { font-size: 20px; line-height: 28px; text-align: center; }
+}
+.ac-logo {
+    flex-shrink: 0;
+    width: 252px;
+    max-width: 100%;
+    height: auto;
+}
+// The title, over a light rule
+.ac-title-row {
+    padding-bottom: 24px;
+    border-bottom: 1px solid colors.$lightgray02;
+    @include md { padding-bottom: 16px; }
+    @include sm { padding-bottom: 16px; }
+    @include xsm { padding-bottom: 16px; }
+}
+// Filter By and Show All Accounts at the left, Create Requisition at the right; it wraps under them when narrower
+.ac-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+.ac-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    max-width: 100%;
+}
+.action-center .ac-filter {
+    width: 344px;
+    max-width: 100%;
+}
+.ac-all-accounts {
+    padding: 4px 0;
+}
+.ac-create {
+    @include sm { width: 256px; max-width: 100%; }
+    @include xsm { width: 256px; max-width: 100%; }
+}
+// LG: if the nine columns don't fit, the table scrolls sideways
+.ac-table-wrap {
+    @include focus.focus-ring-base;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.orders-table.ac-table td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+.orders-table.ac-table th,
+.orders-table.ac-table td {
+    @include lg { padding-left: 4px; padding-right: 4px; }
+}
+.ac-center {
+    text-align: center !important;
+}
+.ac-empty-cell {
+    height: auto !important;
+    padding: 24px 8px 8px !important;
+    background: none !important;
+}
+.action-center .orders-pagination[hidden] {
+    display: none;
+}
+// List (MD and smaller): requisition | status and chevron; open, the details then the two actions
+.ac-list .orders-list-head {
+    text-decoration: none;
+}
+.ac-item-no {
+    flex: 1;
+    min-width: 0;
+}
+.ac-item-status {
+    white-space: nowrap;
+}
+.ac-item .orders-detail dt {
+    width: 136px;
+}
+.ac-pending-on {
+    text-decoration: underline;
+}
+.ac-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 48px;
+    padding: 8px 8px 4px;
+}
+// Go To Requisition, Send Reminder (blue text links)
+.ac-link {
+    @include focus.focus-ring-base;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 16px;
+    color: colors.$hyperlinkblue;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.ac-link:hover {
+    text-decoration: none;
+}
+.ac-link:disabled {
+    color: colors.$medgray;
+    text-decoration: none;
+    cursor: default;
+}
+// Barcode Scanner link (Figma "cta | yellow"): the last item in the main area, at the right; sticky, so it
+// rides at the bottom of the window while the page scrolls and stops at the end of the main area (above the footer)
+.ac-cta {
+    @include focus.focus-ring-base;
+    position: sticky;
+    bottom: 24px;
+    z-index: 20;
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+    @include md { bottom: 16px; }
+    @include sm { bottom: 16px; }
+    @include xsm { bottom: 16px; }
+}
+// The icon's 1px outline sits just outside the 48px circle
+.ac-cta img {
+    flex-shrink: 0;
+    margin: -1px;
+    transition: transform 0.15s ease;
+}
+.ac-cta:hover img {
+    transform: scale(1.06);
+}

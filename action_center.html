@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="images/logos/Favicon.png" />
+    <link rel="stylesheet" type="text/css" href="dist/styles.css" />
+    <script src="app/js/script.js" async></script>
+    <title>Action Center: SS
+    </title>
+  </head>
+  <body>
+    <div id="header_SS"></div>
+    <div id="navbar_SS"></div>
+    <div id="breadcrumbs">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item breadcrumb-home"><a href="index_SS.html" aria-label="Home"><span class="breadcrumb-home-text">Home</span><img class="breadcrumb-home-icon-img" src="images/icons/breadcrumb/home_24.svg" alt="" width="24" height="24"></a></li>
+          <li class="breadcrumb-item active" aria-current="page">Action Center</li>
+        </ol>
+      </nav>
+    </div>
+
+    <div id="main">
+      <!-- Action Center (SmartSUPPLY), Figma "action center" (SmartSUPPLY - WIP). Where an Assisted Service Mode session
+           starts (the ASM bar sits above the header while it lasts). Sample requisitions, not live SAP data. The table
+           is the source; on MD and smaller script.js builds an accordion list from it. Built on the Orders page
+           (_orders.scss) plus _action-center.scss. -->
+      <div class="orders action-center" id="action_center">
+        <!-- The customer login's name (ASM) and the customer's logo (sample: American Airlines) -->
+        <section class="ac-hero" aria-label="Customer">
+          <p class="ac-welcome">Welcome, <span id="ac_user">Nick</span></p>
+          <img class="ac-logo" src="images/logos/customers/american_airlines_252.jpg" alt="American Airlines, powered by BDIExpress" width="252" height="51">
+        </section>
+
+        <div class="wip-title-row ac-title-row">
+          <h1 class="page-title">Action Center</h1>
+          <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
+          <p class="account-wip">WIP</p>
+        </div>
+
+        <div class="ac-tools">
+          <div class="ac-filters">
+            <div class="orders-field list-filter ac-filter">
+              <label class="orders-field-label" for="ac_filter">Filter By</label>
+              <select id="ac_filter" class="list-filter-select">
+                <option value="">All</option>
+                <option value="Not Submitted">Not Submitted</option>
+                <option value="Pending Quote">Pending Quote</option>
+                <option value="Pending PO">Pending PO</option>
+                <option value="Declined">Declined</option>
+              </select>
+              <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+            </div>
+            <!-- Unchecked: only this account's requisitions (data-account on the table) -->
+            <label class="plp-check plp-check--20 ac-all-accounts"><input type="checkbox" id="ac_all_accounts" checked><span>Show All Accounts</span></label>
+          </div>
+          <!-- No requisition flow yet -->
+          <button type="button" class="btn btn--primary btn--medium ac-create">Create Requisition</button>
+        </div>
+
+        <!-- No requisition or message pages yet, so the Requisition and Text links go nowhere -->
+        <div class="orders-table-wrap ac-table-wrap" role="region" aria-label="Requisitions table" tabindex="0">
+          <table class="orders-table ac-table" id="ac_table" data-account="1087181">
+            <caption class="pdp-visually-hidden">Requisitions</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="ac-center">Requisition</th>
+                <th scope="col" class="ac-center">Date Created</th>
+                <th scope="col" class="ac-center">Work Order</th>
+                <th scope="col">Requested By</th>
+                <th scope="col" class="ac-center">Items</th>
+                <th scope="col" class="orders-num">Total</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="ac-center">Account</th>
+                <th scope="col" class="ac-center">Text</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-pending-on="">
+                <td class="ac-center"><a class="orders-link" href="#">743506629</a></td>
+                <td class="ac-center">05/29/2026 15:19 ET</td>
+                <td class="ac-center">19401</td>
+                <td>Olga Strosin</td>
+                <td class="ac-center">432</td>
+                <td class="orders-num">$8,701.97</td>
+                <td>Not Submitted</td>
+                <td class="ac-center">1087181</td>
+                <td class="ac-center"><a class="orders-link" href="#">BDI CSR</a></td>
+              </tr>
+              <tr data-pending-on="BDI CSR">
+                <td class="ac-center"><a class="orders-link" href="#">50735437</a></td>
+                <td class="ac-center">05/11/2026 05:22 ET</td>
+                <td class="ac-center">41325</td>
+                <td>Terrence Doyle</td>
+                <td class="ac-center">721</td>
+                <td class="orders-num">$7,821.90</td>
+                <td>Pending Quote</td>
+                <td class="ac-center">1087181</td>
+                <td class="ac-center"><a class="orders-link" href="#">BDI CSR</a></td>
+              </tr>
+              <tr data-pending-on="">
+                <td class="ac-center"><a class="orders-link" href="#">22236385</a></td>
+                <td class="ac-center">05/15/2026 20:43 ET</td>
+                <td class="ac-center">10754</td>
+                <td>Derek Lockman</td>
+                <td class="ac-center">380</td>
+                <td class="orders-num">$5,544.68</td>
+                <td>Declined</td>
+                <td class="ac-center">1087181</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="">
+                <td class="ac-center"><a class="orders-link" href="#">24067053</a></td>
+                <td class="ac-center">05/18/2026 04:22 ET</td>
+                <td class="ac-center">51934</td>
+                <td>Moses Schumm</td>
+                <td class="ac-center">609</td>
+                <td class="orders-num">$2,772.74</td>
+                <td>Not Submitted</td>
+                <td class="ac-center">1087181</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="Kenny Kub">
+                <td class="ac-center"><a class="orders-link" href="#">41527568</a></td>
+                <td class="ac-center">09/21/2026 11:07 ET</td>
+                <td class="ac-center">67401</td>
+                <td>Marlene Gleason</td>
+                <td class="ac-center">552</td>
+                <td class="orders-num">$3,971.54</td>
+                <td>Pending PO</td>
+                <td class="ac-center">1016385</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="">
+                <td class="ac-center"><a class="orders-link" href="#">7072802</a></td>
+                <td class="ac-center">09/24/2026 18:27 ET</td>
+                <td class="ac-center">19718</td>
+                <td>Moses Toy</td>
+                <td class="ac-center">848</td>
+                <td class="orders-num">$1,808.14</td>
+                <td>Declined</td>
+                <td class="ac-center">1016385</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="">
+                <td class="ac-center"><a class="orders-link" href="#">95745218</a></td>
+                <td class="ac-center">09/28/2026 00:09 ET</td>
+                <td class="ac-center">77255</td>
+                <td>Tabitha Hodkiewicz</td>
+                <td class="ac-center">906</td>
+                <td class="orders-num">$9,941.34</td>
+                <td>Not Submitted</td>
+                <td class="ac-center">10126144</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="Kenny Kub">
+                <td class="ac-center"><a class="orders-link" href="#">34075831</a></td>
+                <td class="ac-center">09/29/2026 14:39 ET</td>
+                <td class="ac-center">28945</td>
+                <td>Reginal Stasin</td>
+                <td class="ac-center">687</td>
+                <td class="orders-num">$6,259.64</td>
+                <td>Pending PO</td>
+                <td class="ac-center">10126144</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="">
+                <td class="ac-center"><a class="orders-link" href="#">97621613</a></td>
+                <td class="ac-center">09/30/2026 23:28 ET</td>
+                <td class="ac-center">22695</td>
+                <td>Erick Konopelski</td>
+                <td class="ac-center">998</td>
+                <td class="orders-num">$1,181.36</td>
+                <td>Declined</td>
+                <td class="ac-center">10126144</td>
+                <td class="ac-center"></td>
+              </tr>
+              <tr data-pending-on="Kenny Kub">
+                <td class="ac-center"><a class="orders-link" href="#">65661983</a></td>
+                <td class="ac-center">10/01/2026 06:19 ET</td>
+                <td class="ac-center">34462</td>
+                <td>Myra Karkin</td>
+                <td class="ac-center">298</td>
+                <td class="orders-num">$2,979.79</td>
+                <td>Pending PO</td>
+                <td class="ac-center">10126144</td>
+                <td class="ac-center"></td>
+              </tr>
+            </tbody>
+            <tbody id="ac_table_empty" hidden>
+              <tr><td class="ac-empty-cell" colspan="9">No requisitions found</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- MD and smaller: script.js fills this from the table -->
+        <div class="orders-list quotes-list ac-list" id="ac_list">
+          <div class="quotes-list-tools">
+            <button type="button" class="quotes-text-btn" id="ac_collapse_all">Collapse All</button>
+            <button type="button" class="quotes-text-btn" id="ac_expand_all">Expand All</button>
+          </div>
+          <div class="orders-list-head" aria-hidden="true"><span>Requisition</span><span>Status</span></div>
+          <ul class="orders-list-items"></ul>
+          <p class="orders-empty" id="ac_list_empty" hidden>No requisitions found</p>
+        </div>
+        <p class="pdp-visually-hidden" id="ac_status" role="status"></p>
+
+        <!-- Visual only for now: current page and items per page (same pagination as Orders) -->
+        <nav class="pdp-pagination orders-pagination" id="ac_pagination" aria-label="Requisitions pages">
+          <div class="pdp-per-page">
+            <span class="pdp-per-page-label">Items per page:</span>
+            <button type="button" class="pdp-per-page-opt">5</button>
+            <button type="button" class="pdp-per-page-opt" aria-current="true">10</button>
+            <button type="button" class="pdp-per-page-opt">30</button>
+          </div>
+          <div class="pdp-pages">
+            <button type="button" class="pdp-page-arrow" data-step="-1" aria-label="Previous page" disabled><img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32"></button>
+            <ol class="pdp-page-list">
+              <li><button type="button" class="pdp-page" aria-current="page">1</button></li>
+              <li><button type="button" class="pdp-page">2</button></li>
+              <li><button type="button" class="pdp-page">3</button></li>
+              <li><button type="button" class="pdp-page">4</button></li>
+              <li><button type="button" class="pdp-page">5</button></li>
+            </ol>
+            <button type="button" class="pdp-page-arrow pdp-page-arrow--next" data-step="1" aria-label="Next page"><img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32"></button>
+          </div>
+        </nav>
+
+        <!-- Figma "cta | yellow" (SmartSUPPLY landing page): opens the Barcode Scanner. At the bottom right, it stays in
+             view while the page scrolls, down to the end of the main area. -->
+        <a class="ac-cta" href="barcode_scanner.html" aria-label="Barcode Scanner"><img src="images/icons/action_center/cta_plus.svg" alt="" width="50" height="50"></a>
+      </div>
+    </div>
+    <div id="footer"></div>
+    <button type="button" class="back-to-top" id="back_to_top" aria-label="Back to top">
+      <img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32">
+    </button>
+  </body>
+</html>

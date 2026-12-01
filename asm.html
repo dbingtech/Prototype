@@ -1,0 +1,43 @@
+<!-- Assisted Service Mode, Figma "ASM" (DS - Pattern Lib 1). script.js (loadAsm) puts it above the header:
+     on index_EMP.html, hidden until "Sign into Customer Account" (pre-header or hero); on Smart Supply pages, active,
+     while an ASM session lasts. Step 1: pick a company (My Companies or All Companies), then a customer login, which
+     starts the session and opens action_center.html. Timer counts down from 30:00; End Session or the timer ends it.
+     Sample companies and users (script.js initAsm, _asm.scss) -->
+<section class="asm" id="asm" aria-labelledby="asm_title" hidden>
+  <div class="asm-inner">
+    <div class="asm-head">
+      <h2 class="asm-title" id="asm_title">Assisted Service Mode</h2>
+      <div class="asm-meta">
+        <span class="asm-meta-label">Session Timeout:</span>
+        <span class="asm-meta-value"><span id="asm_timer">30:00</span> min</span>
+        <button type="button" class="asm-link" id="asm_reset_timer">Reset Timer</button>
+      </div>
+      <div class="asm-meta">
+        <span class="asm-meta-label">Signed in as:</span>
+        <span class="asm-meta-value">BDI Employee</span>
+        <!-- Signs the employee out: back to the guest site -->
+        <a class="asm-link" href="index.html" id="asm_sign_out">Sign Out</a>
+      </div>
+    </div>
+    <fieldset class="asm-scope">
+      <legend class="pdp-visually-hidden">Companies to search</legend>
+      <label class="asm-radio"><input type="radio" name="asm_scope" value="mine" checked><span>My Companies</span></label>
+      <label class="asm-radio"><input type="radio" name="asm_scope" value="all"><span>All Companies</span></label>
+    </fieldset>
+    <div class="asm-fields">
+      <div class="asm-field" id="asm_company_field">
+        <label class="asm-field-label" for="asm_company">Company Name / Account</label>
+        <input type="text" id="asm_company" class="asm-input" autocomplete="off" aria-controls="asm_company_list" aria-expanded="false" aria-describedby="asm_company_hint">
+        <span class="pdp-visually-hidden" id="asm_company_hint">Type a company name or account number, then press the down arrow to choose one.</span>
+        <ul class="asm-list asm-list--companies" id="asm_company_list" aria-label="Companies" hidden></ul>
+      </div>
+      <div class="asm-field asm-field--customer" id="asm_customer_field">
+        <label class="asm-field-label" for="asm_customer">Customer ID</label>
+        <input type="text" id="asm_customer" class="asm-input" autocomplete="off" placeholder="Customer ID" aria-controls="asm_customer_list" aria-expanded="false" disabled>
+        <ul class="asm-list asm-list--names" id="asm_customer_list" aria-label="Customer logins" hidden></ul>
+      </div>
+      <button type="button" class="btn btn--secondary btn--large asm-end" id="asm_end">End Session</button>
+    </div>
+  </div>
+  <p class="pdp-visually-hidden" id="asm_status" role="status"></p>
+</section>

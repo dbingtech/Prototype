@@ -1,0 +1,95 @@
+@use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
+@use '../globals/responsive' as *;
+
+// Barcode Scanner (barcode_scanner.html), Figma "barcode scanner" (SmartSUPPLY): title over a gray rule, the
+// hint, then the form (Scan Barcode, quantity, Reorder Type, Part Info) and Cancel / Save. Spacing from Figma.
+.orders.bs {
+    gap: 10px;
+}
+.bs-title-row {
+    padding-bottom: 6px;
+    border-bottom: 1px solid colors.$medgray70;
+}
+.bs-hint {
+    margin: 0;
+    font-size: 16px;
+    line-height: normal;
+}
+.bs-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.bs-field {
+    position: relative;
+}
+// Outlined fields, the placeholder as the visible label (Figma); the label itself is for screen readers
+.bs-input {
+    display: block;
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 4px 4px 4px 12px;
+    background-color: colors.$white;
+    border: 1px solid colors.$medgray;
+    border-radius: 4px;
+    outline: none;
+    font-family: inherit;
+    font-size: 16px;
+    color: colors.$darkgray;
+}
+.bs-input::placeholder {
+    color: colors.$medgray;
+    opacity: 1;
+}
+.bs-input:focus {
+    border-color: colors.$bdiblue;
+    box-shadow: inset 0 0 0 1px colors.$bdiblue;
+}
+.bs-input[aria-invalid="true"] {
+    border-color: colors.$red;
+    box-shadow: inset 0 0 0 1px colors.$red;
+}
+.bs-input--icon {
+    padding-right: 40px;
+}
+// The barcode reader icon at the right end of Scan Barcode
+.bs-icon {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.bs-textarea {
+    height: auto;
+    min-height: 108px;
+    padding: 8px 4px 4px 12px;
+    resize: vertical;
+    line-height: 22px;
+}
+// "Scan or enter a barcode", under the field
+.bs-error {
+    margin: -14px 0 0;
+    font-size: 14px;
+    color: colors.$red;
+}
+.bs-error[hidden] {
+    display: none;
+}
+// The PLP quantity pill (_plp.scss) at its Figma width
+.bs-qty .plp-qty {
+    width: 190px;
+    max-width: 100%;
+}
+// Cancel (red) and Save, centered
+.bs-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 24px;
+    padding-top: 4px;
+}
