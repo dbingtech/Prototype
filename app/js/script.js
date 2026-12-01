@@ -420,10 +420,11 @@
             .then(data => {
                 closeSideMenu();
                 navbarEl.innerHTML = data;
-                // During an Assisted Service Mode session the Smart Supply All menu greets the customer login (initAsm)
+                // During an Assisted Service Mode session the Smart Supply All menu greets the customer login by first
+                // name (initAsm)
                 const asmSession = readAsmSession();
                 const menuWelcome = document.querySelector('#sideMenu .menu-welcome');
-                if (asmSession && menuWelcome && navbarFile === 'navbar_SS.html') menuWelcome.textContent = 'Welcome, ' + asmSession.customer + '!';
+                if (asmSession && asmSession.customer && menuWelcome && navbarFile === 'navbar_SS.html') menuWelcome.textContent = 'Welcome, ' + asmSession.customer.split(' ')[0] + '!';
 
                 const sideMenu = document.getElementById('sideMenu');
                 document.getElementById('hamburger').addEventListener('click', openSideMenu);
@@ -2118,7 +2119,7 @@
         const acTable = document.getElementById('ac_table');
         if (acTable) {
             const acSession = readAsmSession();
-            if (acSession) document.getElementById('ac_user').textContent = acSession.customer;
+            if (acSession && acSession.customer) document.getElementById('ac_user').textContent = acSession.customer.split(' ')[0];   // first name
 
             const acBody = acTable.tBodies[0];
             const acRows = Array.from(acBody.rows);
