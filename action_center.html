@@ -27,10 +27,10 @@
            is the source; on MD and smaller script.js builds an accordion list from it. Built on the Orders page
            (_orders.scss) plus _action-center.scss. -->
       <div class="orders action-center" id="action_center">
-        <!-- The customer login's name (ASM) and the customer's logo (sample: a placeholder "Stark Enterprises" logo, prototype only) -->
+        <!-- The customer login's name (ASM) and the customer's logo (sample: a placeholder "Stark Industries" logo, prototype only) -->
         <section class="ac-hero" aria-label="Customer">
           <p class="ac-welcome">Welcome, <span id="ac_user">Steve</span></p>
-          <img class="ac-logo" src="images/logos/customers/stark_enterprises_252.svg" alt="Stark Enterprises, powered by BDIExpress" width="252" height="51">
+          <img class="ac-logo" src="images/logos/customers/stark_industries_252.svg" alt="Stark Industries, powered by BDIExpress" width="252" height="51">
         </section>
 
         <div class="wip-title-row ac-title-row">
@@ -229,7 +229,8 @@
 
         <!-- Figma "cta | yellow" (SmartSUPPLY landing page): opens the Barcode Scanner. At the bottom right, it stays in
              view while the page scrolls, down to the end of the main area. -->
-        <a class="ac-cta" href="barcode_scanner.html" aria-label="Barcode Scanner"><img src="images/icons/action_center/cta_plus.svg" alt="" width="50" height="50"></a>
+        <!-- Hover or keyboard focus shows "Replenish Bins" in a box (H2 type) to its left -->
+        <a class="ac-cta" href="barcode_scanner.html" aria-label="Barcode Scanner" aria-describedby="ac_cta_tip"><img src="images/icons/action_center/cta_plus.svg" alt="" width="50" height="50"><span class="ac-cta-tip" id="ac_cta_tip" role="tooltip">Replenish Bins</span></a>
       </div>
     </div>
     <div id="footer"></div>

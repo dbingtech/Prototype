@@ -24,9 +24,8 @@
 
     <div id="main">
       <!-- Barcode Scanner (SmartSUPPLY), Figma "barcode scanner" (SmartSUPPLY - WIP), opened from the Action Center's
-           yellow button. Scan a barcode (a scanner types it in and presses Enter, which moves on to the quantity; or the
-           icon opens a mock camera that comes back with ?scan=<code> and fills the fields), set
-           the quantity, then Save and scan more, which adds the item to scanned_items.html (this browser tab only, sample
+           yellow button. Scan a barcode (the icon opens a mock camera that comes back with ?scan=<code> and fills the
+           fields), set the quantity, then Save and scan more, which adds the item to scanned_items.html (this browser tab only, sample
            data) and clears the form for the next scan, or Save and Review, which adds it and opens that page; Cancel goes
            back to the Action Center. During an
            Assisted Service Mode session the ASM bar shows above the header (script.js). Styles in _barcode-scanner.scss. -->
@@ -36,23 +35,17 @@
           <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
           <p class="account-wip">WIP</p>
         </div>
-        <p class="bs-hint" id="bs_hint">Scan a barcode then enter the quantity</p>
+        <p class="bs-hint" id="bs_hint">Click the scanner icon to start scanning.</p>
 
         <form class="bs-form" id="bs_form" novalidate aria-describedby="bs_hint">
-          <!-- The field, then the barcode reader icon to its right: it opens the mock camera (barcode_camera.html).
-               Each field's name shows on its top border once it has a value (.bs-float, Figma "filled") -->
+          <!-- The barcode reader icon (56px) opens the mock camera (barcode_camera.html), which comes back with the scanned
+               barcode; it's kept in the hidden field. Each field's name shows on its top border once it has a value
+               (.bs-float, Figma "filled") -->
           <div class="bs-field bs-field--scan">
-            <label class="pdp-visually-hidden" for="bs_barcode">Scan Barcode</label>
-            <div class="bs-control">
-              <input type="text" class="bs-input" id="bs_barcode" placeholder="Scan Barcode" autocomplete="off" aria-describedby="bs_barcode_error">
-              <span class="bs-float" aria-hidden="true">Scan Barcode</span>
-            </div>
-            <a class="bs-icon-link" href="barcode_camera.html" aria-label="Scan with the camera"><img class="bs-icon" src="images/icons/action_center/barcode_28.svg" alt="" width="28" height="28"></a>
+            <a class="bs-icon-link" id="bs_scan_link" href="barcode_camera.html" aria-label="Scan with the camera" aria-describedby="bs_barcode_error"><img class="bs-icon" src="images/icons/action_center/barcode_28.svg" alt="" width="56" height="56"></a>
+            <input type="hidden" id="bs_barcode">
           </div>
-          <p class="bs-error" id="bs_barcode_error" hidden>Scan or enter a barcode</p>
-
-          <!-- Quantity pill (script.js, the PLP pill): the trash at 1 clears the item -->
-          <div class="bs-qty" id="bs_qty"></div>
+          <p class="bs-error" id="bs_barcode_error" hidden>Scan a barcode first</p>
 
           <div class="bs-field">
             <label class="pdp-visually-hidden" for="bs_reorder">Reorder Type</label>
@@ -68,6 +61,9 @@
               <span class="bs-float" aria-hidden="true">Part Info</span>
             </div>
           </div>
+
+          <!-- Quantity pill (script.js, the PLP pill), under Part Info: the trash at 1 clears the item -->
+          <div class="bs-qty" id="bs_qty"></div>
 
           <div class="bs-buttons">
             <a class="btn btn--cancel btn--small" href="action_center.html">Cancel</a>

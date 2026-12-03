@@ -2262,14 +2262,15 @@
             return two(d.getMonth() + 1) + '/' + two(d.getDate()) + '/' + d.getFullYear() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
         }
 
-        // Barcode Scanner (barcode_scanner.html), Figma "barcode scanner" (SmartSUPPLY). A scanner types the barcode
-        // and presses Enter: that moves on to the quantity instead of submitting. Save and scan more needs a barcode; it
+        // Barcode Scanner (barcode_scanner.html), Figma "barcode scanner" (SmartSUPPLY). The scanner icon opens the mock
+        // camera, which comes back with the barcode (kept in a hidden field). Save and scan more needs a barcode; it
         // adds the item to the scanned items (the same barcode again adds to its quantity), confirms and clears the
         // form for the next scan; Save and Review saves the same way, then opens scanned_items.html. The pill's trash
         // (at 1) clears the item.
         const bsForm = document.getElementById('bs_form');
         if (bsForm) {
-            const bsBarcode = document.getElementById('bs_barcode');
+            const bsBarcode = document.getElementById('bs_barcode');   // hidden
+            const bsScanLink = document.getElementById('bs_scan_link');
             const bsError = document.getElementById('bs_barcode_error');
             const bsStatus = document.getElementById('bs_status');
             const bsPill = buildQtyPill('the item');
@@ -2280,16 +2281,13 @@
                 renderQtyPill(bsPill, qty);
                 if (qty <= 1) bsPill.querySelector('.plp-qty-minus').setAttribute('aria-label', 'Clear the item');
             };
-            const showBsError = function (on) {
-                bsError.hidden = !on;
-                if (on) bsBarcode.setAttribute('aria-invalid', 'true');
-                else bsBarcode.removeAttribute('aria-invalid');
-            };
+            const showBsError = function (on) { bsError.hidden = !on; };
             const clearBs = function () {
                 bsForm.reset();
+                bsBarcode.value = '';   // reset() doesn't clear a hidden field
                 setBsQty(1);
                 showBsError(false);
-                bsBarcode.focus();
+                bsScanLink.focus();     // ready for the next scan
             };
             setBsQty(1);
 
@@ -2309,14 +2307,6 @@
                 setBsQty(parseInt(typed, 10));
             });
 
-            bsBarcode.addEventListener('keydown', function (e) {
-                if (e.key !== 'Enter') return;
-                e.preventDefault();
-                if (bsBarcode.value.trim()) { showBsError(false); bsQtyInput.focus(); bsQtyInput.select(); }
-                else showBsError(true);
-            });
-            bsBarcode.addEventListener('input', function () { if (bsBarcode.value.trim()) showBsError(false); });
-
             // Back from the mock camera (barcode_camera.html returns here with ?scan=<code>): the scanned item's details (sample
             // data), the quantity at 1, ready to change. The query string is then dropped, so a reload starts empty.
             const scanned = new URLSearchParams(window.location.search).get('scan');
@@ -2334,7 +2324,7 @@
 
             bsForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                if (!bsBarcode.value.trim()) { showBsError(true); bsBarcode.focus(); return; }
+                if (!bsBarcode.value.trim()) { showBsError(true); bsScanLink.focus(); return; }
                 const code = bsBarcode.value.trim();
                 const qty = parseInt(bsPill.dataset.qty, 10) || 1;
                 const known = sampleBarcodes[code] || {};
@@ -3740,17 +3730,14 @@ function initAsm(employee) {
     const scopeRadios = Array.from(asm.querySelectorAll('input[name="asm_scope"]'));
     const SESSION_MS = 30 * 60 * 1000;
 
-    // name, account, branch, city, program, one of "My Companies" (mine)
+    // name, account, branch, city, program, one of "My Companies" (mine). Mock account numbers; mock cities except
+    // Stark Industrial Inc (its public location).
     const companies = [
-        ['American Aerogel Corp', '0001027411', '1027', 'Rochester, NY', 'My Companies', true],
-        ['American Aerogel Corp', '0001021388', '1021', 'Akron, OH', 'My Companies', true],
-        ['American Airlines', '0001089025', '1089', 'Fort Worth, TX', 'My Companies', true],
-        ['American Airlines Buffalo-Coupa', '0001051377', '1051', 'Buffalo, NY', 'Smart Supply', true],
-        ['American Airlines Chicago Facility', '0001039204', '1039', 'Chicago, IL', 'My Companies', true],
-        ['Avengers, LTD', '0001039876', '1039', 'New York, NY', 'My Companies', true],
-        ['Atlas Machine Works', '0001062415', '1062', 'Toledo, OH', 'All Companies', false],
-        ['Allied Gear & Drive', '0001074480', '1074', 'Erie, PA', 'All Companies', false],
-        ['Stark Enterprises', '0001016357', '1001', 'Cleveland, OH', 'All Companies', false]
+        ['Stark Compression LLC', '0001031742', '1026', 'Fort Wayne, IN', 'My Companies', true],
+        ['Stark County Sewer Dept', '0001058213', '1009', 'Dayton, OH', 'My Companies', true],
+        ['Stark Industrial Inc', '0001046690', '1009', 'North Canton, OH', 'All Companies', false],
+        ['Stark Industries', '0001063118', '1001', 'New York, NY', 'My Companies', true],
+        ['Stark Pavement Corp', '0001072385', '1067', 'Louisville, KY', 'My Companies', true]
     ];
     // name, email, role, last sign-in
     const logins = [

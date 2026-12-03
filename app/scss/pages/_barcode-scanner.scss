@@ -71,20 +71,17 @@
 .bs-input:not(:placeholder-shown) + .bs-float {
     display: block;
 }
-// Scan Barcode: the field, then the barcode reader icon (to the mock camera) at its right
+// The barcode reader icon (to the mock camera), at the left under the hint
 .bs-field--scan {
     display: flex;
     align-items: center;
 }
-.bs-field--scan .bs-control {
-    flex: 1;
-    min-width: 0;
-}
-// 28px icon with 8px around it (44px in all)
+// 56px icon with 8px around it (72px in all); the icon itself lines up with the text
 .bs-icon-link {
     @include focus.focus-ring-base;
     flex-shrink: 0;
     display: flex;
+    margin-left: -8px;
     padding: 8px;
     border-radius: 4px;
 
@@ -95,8 +92,8 @@
 }
 .bs-icon {
     display: block;
-    width: 28px;
-    height: 28px;
+    width: 56px;
+    height: 56px;
 }
 .bs-textarea {
     height: auto;
@@ -105,7 +102,7 @@
     resize: vertical;
     line-height: 22px;
 }
-// "Scan or enter a barcode", under the field
+// "Scan a barcode first", under the icon
 .bs-error {
     margin: -14px 0 0;
     font-size: 14px;

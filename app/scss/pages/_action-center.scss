@@ -172,3 +172,30 @@
 .ac-cta:hover img {
     transform: scale(1.06);
 }
+// "Replenish Bins": a box in H2 type (32px bold) to the left of the button, on hover or keyboard focus
+.ac-cta-tip {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 12px);
+    transform: translateY(-50%);
+    padding: 8px 16px;
+    background-color: colors.$white;
+    border: 1px solid colors.$lightgray01;
+    border-radius: 8px;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+    font-family: "Inter", sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: colors.$bdiblue;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.ac-cta:hover .ac-cta-tip,
+.ac-cta:focus-visible .ac-cta-tip {
+    opacity: 1;
+    visibility: visible;
+}
