@@ -690,7 +690,8 @@
             breadcrumbsEl.append(pageMsg);
             return pageMsg;
         }
-        function showPageMessage(text, failed, fade) {
+        // ms (optional): how long the message stays (default 4 seconds, 3 with the fade)
+        function showPageMessage(text, failed, fade, ms) {
             if (!pageMsg && !preparePageMessage()) return;
             clearTimeout(pageMsgTimer);
             pageMsg.classList.remove('pdp-share-message--fade');
@@ -698,7 +699,7 @@
             pageMsg.textContent = text;
             pageMsg.classList.toggle('pdp-share-message--error', !!failed);
             pageMsg.classList.toggle('pdp-share-message--fade', !!fade);
-            pageMsgTimer = setTimeout(function () { pageMsg.textContent = ''; }, fade ? 3000 : 4000);
+            pageMsgTimer = setTimeout(function () { pageMsg.textContent = ''; }, ms || (fade ? 3000 : 4000));
         }
 
         // Quantity pill (PLP cards, PDP card, Buy Again / Keep Shopping For): replaces Add To Cart once clicked.
@@ -2282,9 +2283,13 @@
                 if (qty <= 1) bsPill.querySelector('.plp-qty-minus').setAttribute('aria-label', 'Clear the item');
             };
             const showBsError = function (on) { bsError.hidden = !on; };
+            // Reorder Type and Part Info are disabled (gray) until a barcode is scanned
+            const bsDetails = [document.getElementById('bs_reorder'), document.getElementById('bs_part')];
+            const setBsDetailsEnabled = function (on) { bsDetails.forEach(function (el) { el.disabled = !on; }); };
             const clearBs = function () {
                 bsForm.reset();
                 bsBarcode.value = '';   // reset() doesn't clear a hidden field
+                setBsDetailsEnabled(false);
                 setBsQty(1);
                 showBsError(false);
                 bsScanLink.focus();     // ready for the next scan
@@ -2313,6 +2318,7 @@
             if (scanned && /^[0-9A-Za-z-]{1,40}$/.test(scanned)) {
                 const item = sampleBarcodes[scanned] || { reorder: '', part: '' };
                 bsBarcode.value = scanned;
+                setBsDetailsEnabled(true);
                 document.getElementById('bs_reorder').value = item.reorder;
                 document.getElementById('bs_part').value = item.part;
                 setBsQty(1);
@@ -2374,8 +2380,9 @@
         } // end if (camEl)
 
         // Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY). The table of saved scans (zebra rows,
-        // the barcode links to ?item=<barcode>) and Submit; the details view is read only until Edit opens Barcode and
-        // Quantity (the button becomes Save). Delete removes the item and goes back to the table.
+        // the first column links the Mfr Part No to the product page) and Submit; the details view (?item=<barcode>)
+        // is read only until Edit opens Barcode and Quantity (the button becomes Save). Delete removes the item and
+        // goes back to the table.
         const siEl = document.getElementById('scanned_items');
         if (siEl) {
             const siRows = document.getElementById('si_rows');
@@ -2386,27 +2393,91 @@
             })();
             const announce = function (text) { showPageMessage(text); };   // the message is a status (read out)
 
+            // The Mfr Part No as a link to the product page (sample PDP); empty without one
+            const siProductLink = function (item) {
+                if (!item.mfr) return null;
+                const link = document.createElement('a');
+                link.className = 'orders-link';
+                link.href = 'pdp_SS.html';
+                link.textContent = item.mfr;
+                return link;
+            };
+            // The edit icon: opens the item's details (Delete / Edit)
+            const siEditLink = function (item) {
+                const edit = document.createElement('a');
+                edit.className = 'si-edit';
+                edit.href = 'scanned_items.html?item=' + encodeURIComponent(item.barcode);
+                edit.setAttribute('aria-label', 'Edit ' + (item.mfr || 'barcode ' + item.barcode));
+                const editIcon = document.createElement('img');
+                editIcon.src = 'images/icons/orders/edit_24.svg';
+                editIcon.alt = '';
+                editIcon.width = 24;
+                editIcon.height = 24;
+                edit.append(editIcon);
+                return edit;
+            };
+            const siText = function (value) { return value === undefined || value === null ? '' : String(value); };
+            const siFields = [['Location ID', 'location'], ['Qty', 'qty'], ['Scanned', 'scanned'], ['Mfr Part No', 'mfr'],
+                ['Reorder Type', 'reorder'], ['Brand', 'brand'], ['Description', 'description'], ['Part Info', 'part']];
+            const siVRows = document.getElementById('si_vrows');
+
             const renderSiTable = function () {
                 siRows.textContent = '';
                 siList.forEach(function (item, n) {
                     const tr = document.createElement('tr');
                     if (n % 2 === 0) tr.className = 'is-alt';   // Figma: the first row is blue
-                    const link = document.createElement('a');
-                    link.className = 'orders-link';
-                    link.href = 'scanned_items.html?item=' + encodeURIComponent(item.barcode);
-                    link.textContent = item.barcode;
-                    link.setAttribute('aria-label', 'Details for ' + item.barcode);
+                    // First column (no header text): the Mfr Part No again, as a link to the product page
                     const first = document.createElement('td');
-                    first.append(link);
+                    const link = siProductLink(item);
+                    if (link) first.append(link);
                     tr.append(first);
-                    [item.location, item.qty, item.scanned, item.mfr, item.reorder, item.brand, item.description, item.part].forEach(function (value, c) {
+                    siFields.forEach(function (field, c) {
                         const td = document.createElement('td');
-                        td.textContent = value === undefined || value === null ? '' : String(value);
+                        td.textContent = siText(item[field[1]]);
                         if (c >= 6) td.className = 'si-wrap';   // Description, Part Info
                         tr.append(td);
                     });
+                    // Far right: the edit icon
+                    const editCell = document.createElement('td');
+                    editCell.className = 'si-edit-cell';
+                    editCell.append(siEditLink(item));
+                    tr.append(editCell);
                     siRows.append(tr);
                 });
+
+                // The second table: the same items on their side. A row per field (its name in the first cell), a
+                // column per item (every other column blue, as the rows above), then the edit icons.
+                siVRows.textContent = '';
+                const vRow = function (label, fill) {
+                    const tr = document.createElement('tr');
+                    const th = document.createElement('th');
+                    th.scope = 'row';
+                    if (label) th.textContent = label;
+                    else { const sr = document.createElement('span'); sr.className = 'pdp-visually-hidden'; sr.textContent = 'Product'; th.append(sr); }
+                    tr.append(th);
+                    siList.forEach(function (item, n) {
+                        const td = document.createElement('td');
+                        if (n % 2 === 0) td.className = 'si-v-alt';
+                        fill(td, item);
+                        tr.append(td);
+                    });
+                    siVRows.append(tr);
+                    return tr;
+                };
+                vRow('', function (td, item) { const link = siProductLink(item); if (link) td.append(link); });
+                // Part Info wraps inside the column the other fields set (.si-v-wrap), so it never widens it
+                siFields.forEach(function (field) {
+                    vRow(field[0], function (td, item) {
+                        if (field[1] !== 'part') { td.textContent = siText(item[field[1]]); return; }
+                        const wrap = document.createElement('span');
+                        wrap.className = 'si-v-wrap';
+                        wrap.textContent = siText(item.part);
+                        td.append(wrap);
+                    });
+                });
+                vRow('Edit', function (td, item) { td.classList.add('si-v-edit'); td.append(siEditLink(item)); });
+                document.getElementById('si_vtable_wrap').hidden = siList.length === 0;
+
                 document.getElementById('si_empty').hidden = siList.length > 0;
                 siSubmit.disabled = siList.length === 0;
                 siSubmit.classList.toggle('btn--disabled', siList.length === 0);
@@ -2499,6 +2570,10 @@
                 });
             }
             if (siMessage) announce(siMessage);
+
+            // Prototype only: a lost-signal demo. Every 8 seconds the message bar shows "No Connection" (error style) for
+            // 2 seconds.
+            setInterval(function () { showPageMessage('No Connection', true, false, 2000); }, 8000);
         } // end if (siEl)
 
         // Prototype only (orders_B2B.html, quotes_B2B.html, invoices_B2B.html): the corner switches (.proto-toggle)

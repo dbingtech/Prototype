@@ -51,6 +51,15 @@
     border-color: colors.$red;
     box-shadow: inset 0 0 0 1px colors.$red;
 }
+// Reorder Type and Part Info until a barcode is scanned (Figma "disabled" gray)
+.bs-input:disabled {
+    background-color: colors.$lightgray01;
+    cursor: not-allowed;
+    resize: none;
+}
+.bs-input:disabled + .bs-float {
+    background-color: colors.$lightgray01;
+}
 // The field and its name on the top border (.bs-float)
 .bs-control {
     position: relative;

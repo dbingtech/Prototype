@@ -26,7 +26,9 @@
     <div id="main">
       <!-- Scanned Items (SmartSUPPLY), Figma "scanned items" (SmartSUPPLY - WIP). The Barcode Scanner's Save adds the item
            here. The list lives in this browser tab only (sessionStorage, script.js): sample data, nothing goes to SAP.
-           A barcode opens its details (?item=<barcode>): Delete removes it; Edit opens Barcode and Quantity, then Save.
+           The first column links each Mfr Part No to the product page (sample: pdp_SS.html). The details view
+           (?item=<barcode>, from the edit icon at the end of each row): Delete removes it; Edit opens Barcode and
+           Quantity, then Save.
            Submit sends the list (prototype: it confirms and empties the list). Styles in _scanned-items.scss. -->
       <div class="orders si" id="scanned_items">
         <section class="si-view" id="si_list_view" aria-labelledby="si_title">
@@ -41,7 +43,8 @@
               <caption class="pdp-visually-hidden">Scanned items</caption>
               <thead>
                 <tr>
-                  <th scope="col">Barcode</th>
+                  <!-- No header text; screen readers hear "Product". The cells link the Mfr Part No to the product page. -->
+                  <th scope="col"><span class="pdp-visually-hidden">Product</span></th>
                   <th scope="col">Location ID</th>
                   <th scope="col">Qty</th>
                   <th scope="col">Scanned</th>
@@ -50,13 +53,24 @@
                   <th scope="col">Brand</th>
                   <th scope="col">Description</th>
                   <th scope="col">Part Info</th>
+                  <!-- The edit icon: opens the row's details (Delete / Edit) -->
+                  <th scope="col" class="si-edit-col"><span class="pdp-visually-hidden">Edit</span></th>
                 </tr>
               </thead>
               <!-- script.js fills the rows -->
               <tbody id="si_rows"></tbody>
               <tbody id="si_empty" hidden>
-                <tr><td class="si-empty-cell" colspan="9">No scanned items. <a class="orders-link" href="barcode_scanner.html">Scan an item</a></td></tr>
+                <tr><td class="si-empty-cell" colspan="10">No scanned items. <a class="orders-link" href="barcode_scanner.html">Scan an item</a></td></tr>
               </tbody>
+            </table>
+          </div>
+
+          <!-- Prototype only: the same items turned on their side, to compare layouts. One column per item, the field
+               names down the left (pinned on MD and smaller), the edit icon in the last row. script.js fills it. -->
+          <div class="si-table-wrap si-vtable-wrap" id="si_vtable_wrap" role="region" aria-label="Scanned items, one column per item" tabindex="0">
+            <table class="orders-table si-vtable" id="si_vtable">
+              <caption class="pdp-visually-hidden">Scanned items, one column per item</caption>
+              <tbody id="si_vrows"></tbody>
             </table>
           </div>
 
