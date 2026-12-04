@@ -120,6 +120,13 @@
 .bs-error[hidden] {
     display: none;
 }
+// "Enter Quantity", just above the pill (8px), once an item is scanned
+.bs-form .bs-qty-label {
+    margin: 0 0 -12px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: normal;
+}
 // The PLP quantity pill (_plp.scss) at its Figma width
 .bs-qty .plp-qty {
     width: 190px;

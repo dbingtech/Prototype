@@ -15266,6 +15266,12 @@ th[aria-sort=descending] .orders-sort-down {
 .bs-error[hidden] {
   display: none;
 }
+.bs-form .bs-qty-label {
+  margin: 0 0 -12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: normal;
+}
 .bs-qty .plp-qty {
   width: 190px;
   max-width: 100%;

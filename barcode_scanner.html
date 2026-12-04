@@ -35,7 +35,7 @@
           <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
           <p class="account-wip">WIP</p>
         </div>
-        <p class="bs-hint" id="bs_hint">Click the scanner icon to start scanning.</p>
+        <p class="bs-hint" id="bs_hint">Click the barcode icon to start scanning.</p>
 
         <form class="bs-form" id="bs_form" novalidate aria-describedby="bs_hint">
           <!-- The barcode reader icon (56px) opens the mock camera (barcode_camera.html), which comes back with the scanned
@@ -62,7 +62,9 @@
             </div>
           </div>
 
-          <!-- Quantity pill (script.js, the PLP pill), under Part Info: the trash at 1 clears the item -->
+          <!-- Quantity pill (script.js, the PLP pill), under Part Info: the trash at 1 clears the item. Once an item is
+               scanned, "Enter Quantity" shows above it and the hint at the top goes away (script.js). -->
+          <p class="bs-qty-label" id="bs_qty_label" hidden>Enter Quantity</p>
           <div class="bs-qty" id="bs_qty"></div>
 
           <div class="bs-buttons">

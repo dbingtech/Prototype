@@ -2283,9 +2283,16 @@
                 if (qty <= 1) bsPill.querySelector('.plp-qty-minus').setAttribute('aria-label', 'Clear the item');
             };
             const showBsError = function (on) { bsError.hidden = !on; };
-            // Reorder Type and Part Info are disabled (gray) until a barcode is scanned
+            // Reorder Type and Part Info are disabled (gray) until a barcode is scanned. Once one is, the hint at the top
+            // ("Click the barcode icon...") goes away and "Enter Quantity" shows above the pill.
             const bsDetails = [document.getElementById('bs_reorder'), document.getElementById('bs_part')];
-            const setBsDetailsEnabled = function (on) { bsDetails.forEach(function (el) { el.disabled = !on; }); };
+            const bsHint = document.getElementById('bs_hint');
+            const bsQtyLabel = document.getElementById('bs_qty_label');
+            const setBsDetailsEnabled = function (on) {
+                bsDetails.forEach(function (el) { el.disabled = !on; });
+                bsHint.hidden = on;
+                bsQtyLabel.hidden = !on;
+            };
             const clearBs = function () {
                 bsForm.reset();
                 bsBarcode.value = '';   // reset() doesn't clear a hidden field
