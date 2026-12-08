@@ -31,13 +31,24 @@
     max-width: 100%;
     height: auto;
 }
-// The title, over a light rule
+// The title, over a light rule; pulled up toward Welcome (the page gap is 24px)
 .ac-title-row {
+    margin-top: -16px;
     padding-bottom: 24px;
     border-bottom: 1px solid colors.$lightgray02;
-    @include md { padding-bottom: 16px; }
-    @include sm { padding-bottom: 16px; }
-    @include xsm { padding-bottom: 16px; }
+    @include md { margin-top: -12px; padding-bottom: 16px; }
+    @include sm { margin-top: -12px; padding-bottom: 16px; }
+    @include xsm { margin-top: -12px; padding-bottom: 16px; }
+}
+// The WIP label, smaller (as on the Barcode Scanner), so it no longer sets the row height
+.ac-title-row .account-wip {
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 20px;
+    letter-spacing: 2px;
+    @include md { padding: 0 12px; font-size: 20px; letter-spacing: 2px; }
+    @include sm { padding: 0 12px; font-size: 20px; letter-spacing: 2px; }
+    @include xsm { padding: 0 12px; font-size: 20px; letter-spacing: 2px; }
 }
 // Filter By and Show All Accounts at the left, Create Requisition at the right; it wraps under them when narrower
 .ac-tools {
