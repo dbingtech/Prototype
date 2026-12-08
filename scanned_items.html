@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="images/logos/Favicon.png" />
     <link rel="stylesheet" type="text/css" href="dist/styles.css" />
     <script src="app/js/script.js" async></script>
-    <title>Scanned Items: SS
+    <title>Scanned Locations: SS
     </title>
   </head>
   <body>
@@ -21,68 +21,75 @@
           <li class="breadcrumb-item active" aria-current="page" id="si_crumb">Scanned Items</li>
         </ol>
       </nav>
+      <div class="bs-proto">
+        <!-- Prototype only, not for production: removes every scanned item (here and on barcode_scanner.html), as the
+             Barcode Scanner's Reset (script.js). The page's messages (e.g. "No Connection") show just left of it. -->
+        <!-- After Submit: "Submitted" (Figma "message bar", scanned items | empty), just left of Reset; it stays until
+             its X closes it. The hidden status line reads it out. -->
+        <div class="si-toast" id="si_toast" hidden>
+          <img class="si-toast-icon" src="images/icons/scanned_items/info_28.svg" alt="" width="28" height="28">
+          <p class="si-toast-text">Submitted</p>
+          <button type="button" class="si-toast-close" id="si_toast_close" aria-label="Close message"><img src="images/icons/scanned_items/close_bold_20.svg" alt="" width="20" height="20"></button>
+        </div>
+        <p class="pdp-visually-hidden" id="si_status" role="status"></p>
+        <button type="button" class="bs-reset" id="si_reset">Reset</button>
+        <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss), at the
+             right of the breadcrumbs as on barcode_scanner.html -->
+        <p class="account-wip">WIP</p>
+      </div>
     </div>
 
     <div id="main">
       <!-- Scanned Items (SmartSUPPLY), Figma "scanned items" (SmartSUPPLY - WIP). The Barcode Scanner's Save adds the item
            here. The list lives in this browser tab only (sessionStorage, script.js): sample data, nothing goes to SAP.
-           The first column links each Mfr Part No to the product page (sample: pdp_SS.html). The details view
-           (?item=<barcode>, from the edit icon at the end of each row): Delete removes it; Edit opens Barcode and
-           Quantity, then Save.
-           Submit sends the list (prototype: it confirms and empties the list). Styles in _scanned-items.scss. -->
+           Figma "scanned items" (node "Scanned Locations"): a card per item. The details view (?item=<barcode>, from
+           the pencil on each card): Delete removes it; Edit opens Barcode and Quantity, then Save.
+           Submit sends the list (prototype: a modal waits for the network, then submits; the list is then emptied and
+           a green "Submitted" message shows at the upper right). Styles in _scanned-items.scss. -->
       <div class="orders si" id="scanned_items">
         <section class="si-view" id="si_list_view" aria-labelledby="si_title">
           <div class="wip-title-row">
-            <h1 class="page-title" id="si_title">Scanned Items</h1>
-            <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
-            <p class="account-wip">WIP</p>
+            <h1 class="page-title" id="si_title">Scanned Locations</h1>
+            <!-- The customer (sample company "Stark Industries", prototype only), opposite the title: Figma "stark - WIP"
+                 (styles .bs-company, _barcode-scanner.scss) -->
+            <div class="bs-company">
+              <img class="bs-company-mark" src="images/logos/customers/stark_globe_40.svg" alt="" width="40" height="40">
+              <p class="bs-company-name"><span class="bs-company-name-main">STARK</span> <span class="bs-company-name-sub">INDUSTRIES</span></p>
+            </div>
           </div>
 
-          <div class="si-table-wrap" role="region" aria-label="Scanned items table" tabindex="0">
-            <table class="orders-table si-table" id="si_table">
-              <caption class="pdp-visually-hidden">Scanned items</caption>
-              <thead>
-                <tr>
-                  <!-- No header text; screen readers hear "Product". The cells link the Mfr Part No to the product page. -->
-                  <th scope="col"><span class="pdp-visually-hidden">Product</span></th>
-                  <th scope="col">Location ID</th>
-                  <th scope="col">Qty</th>
-                  <th scope="col">Scanned</th>
-                  <th scope="col">Mfr Part No</th>
-                  <th scope="col">Reorder Type</th>
-                  <th scope="col">Brand</th>
-                  <th scope="col">Description</th>
-                  <th scope="col">Part Info</th>
-                  <!-- The edit icon: opens the row's details (Delete / Edit) -->
-                  <th scope="col" class="si-edit-col"><span class="pdp-visually-hidden">Edit</span></th>
-                </tr>
-              </thead>
-              <!-- script.js fills the rows -->
-              <tbody id="si_rows"></tbody>
-              <tbody id="si_empty" hidden>
-                <tr><td class="si-empty-cell" colspan="10">No scanned items. <a class="orders-link" href="barcode_scanner.html">Scan an item</a></td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Prototype only: the same items turned on their side, to compare layouts. One column per item, the field
-               names down the left (pinned on MD and smaller), the edit icon in the last row. script.js fills it. -->
-          <div class="si-table-wrap si-vtable-wrap" id="si_vtable_wrap" role="region" aria-label="Scanned items, one column per item" tabindex="0">
-            <table class="orders-table si-vtable" id="si_vtable">
-              <caption class="pdp-visually-hidden">Scanned items, one column per item</caption>
-              <tbody id="si_vrows"></tbody>
-            </table>
-          </div>
-
+          <!-- One card per scanned item (Figma "barcode label | fields"), three across with thin lines between them (two
+               across on LG and MD, one on SM and XSM). Read-only boxes: SAP Global, BDI, EA of, Loc, Fill Type, then Qty on Hand
+               (for a KeepFill item: Max Keep_Fill, then Qty to Order) and the pencil, which opens the item's details. script.js fills it. -->
+          <ul class="si-grid" id="si_cards" aria-label="Scanned locations"></ul>
+          <p class="si-empty" id="si_empty" hidden><span class="si-empty-text">No scanned items.</span> <a class="orders-link" href="barcode_scanner.html">Scan a Location</a></p>
           <div class="si-actions">
             <button type="button" class="btn btn--primary btn--medium" id="si_submit">Submit</button>
           </div>
+          <!-- After Submit (prototype): a modal over a blue lightbox. First "Waiting for Network Connection" (Figma "waiting
+               for network", no-wifi icon) for 4 seconds, then "Submitting Quantities" (circle spinner) for 4 seconds. A native <dialog> (script.js), so the page behind
+               can't be used meanwhile; it can't be closed. Then the empty list (Figma "scanned items | empty") with the
+               green "Submitted" message at the upper right. Styles in _scanned-items.scss. -->
+          <dialog class="si-modal" id="si_modal" aria-labelledby="si_modal_title">
+            <h2 class="si-modal-title" id="si_modal_title">Waiting for Network Connection</h2>
+            <img class="si-modal-icon" id="si_modal_offline" src="images/icons/barcode_scanner/no_wifi_64.svg" alt="" width="64" height="64">
+            <span class="bs-spinner si-modal-spinner" id="si_modal_spinner" aria-hidden="true" hidden>
+              <img src="images/icons/barcode_scanner/spinner_track_32.svg" alt="" width="32" height="32">
+              <img class="bs-spinner-rotor" src="images/icons/barcode_scanner/spinner_rotor_32.svg" alt="" width="32" height="32">
+            </span>
+            <p class="pdp-visually-hidden" id="si_modal_status" role="status"></p>
+          </dialog>
         </section>
 
         <section class="si-view" id="si_detail_view" aria-labelledby="si_detail_title" hidden>
           <div class="wip-title-row">
             <h1 class="page-title" id="si_detail_title">Details for <span id="si_detail_code"></span></h1>
-            <p class="account-wip">WIP</p>
+            <!-- The customer (sample company "Stark Industries", prototype only), opposite the title: Figma "stark - WIP"
+                 (styles .bs-company, _barcode-scanner.scss) -->
+            <div class="bs-company">
+              <img class="bs-company-mark" src="images/logos/customers/stark_globe_40.svg" alt="" width="40" height="40">
+              <p class="bs-company-name"><span class="bs-company-name-main">STARK</span> <span class="bs-company-name-sub">INDUSTRIES</span></p>
+            </div>
           </div>
 
           <!-- Read only (gray) until Edit opens Barcode and Quantity -->

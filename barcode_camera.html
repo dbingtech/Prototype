@@ -11,7 +11,8 @@
   </head>
   <body class="cam-body">
     <!-- Mock camera for the Barcode Scanner (prototype only): no camera is used. A photo of a bin label stands in for the
-         camera view; after 3 seconds the page goes back to barcode_scanner.html?scan=19370, which fills in the fields
+         camera view; after 3 seconds the page goes back to barcode_scanner.html?scan=<barcode>&sku=<BDI No.>, which fills in the fields
+         from data/products.json; the first scan is this photo (19370), later scans draw the next item's label with a random barcode
          (Figma "barcode scanner", filled). Cancel goes back without a scan. script.js; styles in _barcode-camera.scss. -->
     <main class="cam" id="cam" aria-labelledby="cam_title">
       <div class="cam-top">

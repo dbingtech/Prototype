@@ -50,6 +50,29 @@
       <p class="changelog-intro">One entry per commit, newest first. Each heading is the commit title (the commit time).</p>
 
       <!-- New entries go at the top, just below this line, before each commit. -->
+      <article class="changelog-entry" aria-labelledby="c_2026_12_08_13_35">
+        <h2 id="c_2026_12_08_13_35"><time datetime="2026-12-08T13:35">2026-12-08_13:35</time></h2>
+        <ul>
+          <li><strong>Barcode Scanner:</strong> scans now use the sample products (data/products.json).
+            <ul>
+              <li>The first scan is BDI 18151346 (EBC 1641 2RS, the bin label photo), the second BDI 1243529 (SKF 16290); later scans go through the other items with a reorder rule.</li>
+              <li>After the first scan, the mock camera shows a drawn bin label with a random barcode.</li>
+              <li>"Save and Review" shows how many items are saved, e.g. "Save and Review (1)".</li>
+              <li>A KeepFill item (BDI 1243529) shows a read-only "KeepFill Max" next to Reorder Type, and the label above the quantity pill reads "Enter Desired Quantity".</li>
+            </ul>
+          </li>
+          <li><strong>Barcode Scanner and Scanned Items:</strong> the customer's logo (sample "Stark Industries", Figma "stark - WIP") opposite the page title; WIP moved to the breadcrumb row.</li>
+          <li><strong>Barcode Scanner and Scanned Items (prototype only):</strong> a green-dashed Reset button next to WIP removes every scanned item. Page messages (such as "No Connection") show just left of it.</li>
+          <li><strong>Scanned Items:</strong> redesigned from the Figma wireframe and titled "Scanned Locations".
+            <ul>
+              <li>A card per item instead of the two tables: SAP Global, BDI, EA of, Loc, Fill Type and Qty on Hand. A KeepFill item shows Max Keep_Fill and Qty to Order instead. Three across (XXL, XL), two (LG, MD), one (SM, XSM), with thin lines between.</li>
+              <li>The pencil makes the quantity editable in place, with Delete (removes the item) and Save under it; Submit waits while a card is being edited.</li>
+              <li>Submit shows "Waiting for Network Connection" for 4 seconds, then "Submitting Quantities" for 4 seconds, then the empty list ("No scanned items. Scan a Location") with a green "Submitted" message at the upper right.</li>
+            </ul>
+          </li>
+          <li><strong>Products (sample data):</strong> sample bin locations (scenarios.ss.bin) for the four items with reorder rules.</li>
+        </ul>
+      </article>
       <article class="changelog-entry" aria-labelledby="c_2026_12_08_12_05">
         <h2 id="c_2026_12_08_12_05"><time datetime="2026-12-08T12:05">2026-12-08_12:05</time></h2>
         <ul>

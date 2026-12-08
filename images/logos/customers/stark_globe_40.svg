@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="globe" clip-path="url(#clip0_0_14)">
+<circle id="outline" cx="20" cy="20" r="18.75" stroke-width="2.5" stroke="#464747"/>
+<mask id="stroke0_0_14" fill="white">
+<path d="M28 20C28 31.0457 24.4183 40 20 40C15.5817 40 12 31.0457 12 20C12 8.9543 15.5817 0 20 0C24.4183 0 28 8.9543 28 20Z"/>
+</mask>
+<ellipse id="meridian" cx="20" cy="20" rx="8" ry="20" stroke-width="4" stroke="#464747" mask="url(#stroke0_0_14)"/>
+<rect id="axis" x="19" y="2" width="2" height="36" fill="#464747"/>
+<rect id="equator" x="2" y="19" width="36" height="2" fill="#464747"/>
+<rect id="latitude north" x="5" y="10" width="30" height="2" fill="#464747"/>
+<rect id="latitude south" x="5" y="28" width="30" height="2" fill="#464747"/>
+</g>
+<defs>
+<clipPath id="clip0_0_14">
+<rect width="40" height="40" fill="white"/>
+</clipPath>
+</defs>
+</svg>

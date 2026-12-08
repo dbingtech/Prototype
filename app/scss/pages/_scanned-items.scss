@@ -2,8 +2,8 @@
 @use '../globals/focus' as focus;
 @use '../globals/responsive' as *;
 
-// Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY): the table of saved scans and Submit;
-// a barcode opens its details (Delete / Edit). Built on the Orders table (_orders.scss) and the Barcode Scanner fields.
+// Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY): titled Scanned Locations: a card per saved scan
+// and Submit; the pencil opens its details (Delete / Edit). The details use the Barcode Scanner fields.
 .orders.si {
     gap: 10px;
 }
@@ -16,51 +16,126 @@
 .si-view[hidden] {
     display: none;
 }
-// All widths: if the nine columns don't fit, the table scrolls sideways (Figma MD and smaller)
-.si-table-wrap {
-    @include focus.focus-ring-base;
-    overflow-x: auto;
-    scrollbar-width: thin;
-
-    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+// The cards (Figma "Scanned Locations"): three across, two on LG and MD, one on SM and XSM; 32px apart with a thin line in the gap
+.si-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    margin: 0;
+    padding: 10px 0 0;
+    list-style: none;
+    @include lg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include md { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include sm { grid-template-columns: minmax(0, 1fr); }
+    @include xsm { grid-template-columns: minmax(0, 1fr); }
 }
-.orders-table.si-table td {
+.si-grid[hidden],
+.si-empty[hidden] {
+    display: none;
+}
+.si-card {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 16px 0;
+}
+// The lines: ::before between columns (in the gap at the left), ::after between rows (in the gap above)
+.si-card::before,
+.si-card::after {
+    content: "";
+    display: none;
+    position: absolute;
+    background-color: colors.$text;
+}
+.si-card::before {
+    top: 0;
+    bottom: 0;
+    left: -16.5px;
+    width: 1px;
+}
+.si-card::after {
+    top: -16.5px;
+    left: 0;
+    right: 0;
+    height: 1px;
+}
+// Three across
+.si-card:not(:nth-child(3n+1))::before,
+.si-card:nth-child(n+4)::after {
+    @include xxl { display: block; }
+    @include xl { display: block; }
+}
+// Two across (LG, MD)
+.si-card:nth-child(2n)::before,
+.si-card:nth-child(n+3)::after {
+    @include lg { display: block; }
+    @include md { display: block; }
+}
+// One across (SM, XSM): a line between cards
+.si-card:nth-child(n+2)::after {
+    @include sm { display: block; }
+    @include xsm { display: block; }
+}
+// The card (Figma "barcode label | fields"): read-only boxes, 16px apart
+.si-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 376px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 16px;
+}
+.si-card-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+// A box: gray (read only), 144px (SAP Global the whole width), its name on the top border
+.si-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 144px;
+    min-width: 0;
+    height: 42px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 4px 4px 4px 12px;
+    background-color: colors.$lightgray01;
+    border: 1px solid colors.$medgray;
+    border-radius: 4px;
+}
+.si-box--wide {
+    flex: 1 1 100%;
+}
+.si-box-label {
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    padding: 0 2px;
+    background: linear-gradient(180deg, colors.$white 0%, colors.$white 57%, colors.$lightgray01 57%, colors.$lightgray01 100%);
+    font-size: 14px;
+    line-height: 1;
+    color: colors.$medgray;
     white-space: nowrap;
-    overflow-wrap: normal;
 }
-// Description and Part Info wrap
-.orders-table.si-table td.si-wrap {
-    min-width: 180px;
-    white-space: normal;
+.si-box-value {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    color: colors.$darkgray;
 }
-// The edit icon column, at the far right
-.orders-table.si-table .si-edit-col,
-.orders-table.si-table .si-edit-cell {
-    width: 40px;
-    text-align: center;
-    line-height: 0;
-}
-// MD and smaller: the edit column stays pinned at the right edge, over the rest of the table as it scrolls sideways
-.orders-table.si-table .si-edit-col,
-.orders-table.si-table .si-edit-cell {
-    @include md { position: sticky; right: 0; z-index: 1; box-shadow: -6px 0 6px -4px rgba(0, 0, 0, 0.25); }
-    @include sm { position: sticky; right: 0; z-index: 1; box-shadow: -6px 0 6px -4px rgba(0, 0, 0, 0.25); }
-    @include xsm { position: sticky; right: 0; z-index: 1; box-shadow: -6px 0 6px -4px rgba(0, 0, 0, 0.25); }
-}
-// It covers what scrolls under it: white rows, blue (zebra) rows
-.orders-table.si-table .si-edit-cell {
-    @include md { background-color: colors.$white; }
-    @include sm { background-color: colors.$white; }
-    @include xsm { background-color: colors.$white; }
-}
-.orders-table.si-table tr.is-alt .si-edit-cell {
-    @include md { background-color: colors.$tablerow; }
-    @include sm { background-color: colors.$tablerow; }
-    @include xsm { background-color: colors.$tablerow; }
-}
+// The pencil (32px), 12px after Qty, opens the details
 .si-edit {
     @include focus.focus-ring-base;
     display: inline-flex;
+    flex-shrink: 0;
+    margin-left: -4px;
     padding: 4px;
     border-radius: 4px;
 
@@ -69,45 +144,177 @@
 .si-edit:hover {
     background-color: rgba(32, 72, 92, 0.1);
 }
-// Prototype only: the second table, the same items on their side (a column per item)
-.si-vtable-wrap {
-    margin-top: 24px;
+.si-edit {
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
 }
-.si-vtable-wrap[hidden] {
+// The quantity being edited: white with a blue border (as a focused Barcode Scanner field)
+.si-box.is-editing,
+.si-box.is-editing .si-box-label {
+    background: colors.$white;
+}
+.si-box.is-editing {
+    border-color: colors.$bdiblue;
+    box-shadow: inset 0 0 0 1px colors.$bdiblue;
+}
+.si-box-input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    color: colors.$darkgray;
+}
+.si-card-qty {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.si-card-error {
+    margin: 0;
+    font-size: 14px;
+    color: colors.$red;
+}
+.si-card-error[hidden] {
     display: none;
 }
-// Only as wide as its columns (it doesn't stretch across the page)
-.orders-table.si-vtable {
-    width: auto;
+// While editing: Delete (red) at the left, Save (yellow) at the right, under the quantity
+.si-card-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 10px;
 }
-// The field names down the left (blue, as the column headers above); pinned on MD and smaller while the items scroll
-.orders-table.si-vtable th {
-    text-align: left;
-    @include md { position: sticky; left: 0; z-index: 1; box-shadow: 6px 0 6px -4px rgba(0, 0, 0, 0.25); }
-    @include sm { position: sticky; left: 0; z-index: 1; box-shadow: 6px 0 6px -4px rgba(0, 0, 0, 0.25); }
-    @include xsm { position: sticky; left: 0; z-index: 1; box-shadow: 6px 0 6px -4px rgba(0, 0, 0, 0.25); }
+.si-card-actions[hidden] {
+    display: none;
 }
-.orders-table.si-vtable td {
-    min-width: 200px;
-    white-space: normal;
-    overflow-wrap: normal;
+.si-card-actions .btn {
+    min-width: 0;
 }
-// Part Info: takes no width of its own, so it wraps inside the column the other fields set
-.si-v-wrap {
+.si-card-delete {
+    flex: 0 1 110px;
+}
+.si-card-save {
+    flex: 0 1 194px;
+}
+// Empty (Figma "scanned items | empty"): "No scanned items." (medium), then the Scan a Location link
+.si-empty {
+    margin: 0;
+    padding: 24px 0 8px;
+    font-size: 16px;
+    line-height: 24px;
+}
+.si-empty-text {
+    font-weight: 500;
+}
+// Figma "links | blue"
+.si-empty .orders-link {
+    color: colors.$hyperlinkblue;
+}
+// After Submit: "Submitted" (Figma "message bar"), just left of Reset, its top 19px into the breadcrumb row; on MD and
+// smaller over Reset and WIP. It stays until its X closes it.
+.si-toast {
+    position: absolute;
+    top: 9px;
+    right: calc(100% + 12px);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 350px;
+    box-sizing: border-box;
+    padding: 24px 32px;
+    background-color: #03B696;
+    color: colors.$text;
+    @include md { top: 50%; right: 0; transform: translateY(-50%); width: min(350px, calc(100vw - 32px)); }
+    @include sm { top: 50%; right: 0; transform: translateY(-50%); width: min(350px, calc(100vw - 32px)); }
+    @include xsm { top: 50%; right: 0; transform: translateY(-50%); width: min(350px, calc(100vw - 32px)); }
+}
+.si-toast[hidden] {
+    display: none;
+}
+.si-toast-icon {
     display: block;
-    contain: inline-size;
+    flex-shrink: 0;
 }
-// Every other item blue, the first one blue (as the rows above)
-.orders-table.si-vtable td.si-v-alt {
-    background-color: colors.$tablerow;
+.orders .si-toast-text,
+.si-toast-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: normal;
+    @include xsm { font-size: 20px; }
 }
-.orders-table.si-vtable td.si-v-edit {
-    line-height: 0;
+// The X (20px, a 32px target)
+.si-toast-close {
+    @include focus.focus-ring-base;
+    display: flex;
+    flex-shrink: 0;
+    margin: -6px;
+    padding: 6px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible { @include focus.focus-ring(colors.$text); }
 }
-.si-empty-cell {
-    height: auto !important;
-    padding: 24px 8px 8px !important;
-    background: none !important;
+.si-toast-close:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+// After Submit: the modal (Figma "waiting for connection"), 360px, 308px from the top, centered
+.si-modal {
+    width: 360px;
+    max-width: calc(100% - 16px);
+    min-height: 208px;
+    box-sizing: border-box;
+    margin: 308px auto auto;
+    padding: 16px;
+    border: 0;
+    border-radius: 8px;
+    background-color: colors.$white;
+    box-shadow: 2px 2px 2px colors.$darkgray;
+    color: colors.$bdiblue;
+}
+.si-modal[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+// The lightbox: BDI blue at 50%
+.si-modal::backdrop {
+    background-color: rgba(32, 72, 92, 0.5);
+}
+.si-modal-title {
+    align-self: stretch;
+    margin: 0;
+    padding: 8px 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: normal;
+    color: colors.$bdiblue;
+}
+.si-modal-icon {
+    display: block;
+    width: 64px;
+    height: 64px;
+}
+.si-modal-icon[hidden],
+.si-modal-spinner[hidden] {
+    display: none;
+}
+// The circle spinner (as the Barcode Scanner's .bs-spinner), at 64px
+.si-modal-spinner {
+    width: 64px;
+    height: 64px;
 }
 // Submit, at the right
 .si-actions {

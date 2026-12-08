@@ -687,7 +687,9 @@
             pageMsg = document.createElement('p');
             pageMsg.className = 'pdp-share-message';
             pageMsg.setAttribute('role', 'status');
-            breadcrumbsEl.append(pageMsg);
+            // Barcode Scanner, Scanned Items: just left of the prototype's Reset button (.bs-proto)
+            const protoEl = breadcrumbsEl.querySelector('.bs-proto');
+            if (protoEl) protoEl.prepend(pageMsg); else breadcrumbsEl.append(pageMsg);
             return pageMsg;
         }
         // ms (optional): how long the message stays (default 4 seconds, 3 with the fade)
@@ -2230,31 +2232,57 @@
         } // end if (acTable)
 
         // Scanned items (Barcode Scanner Save -> scanned_items.html). Prototype only: the list lives in this browser tab
-        // (sessionStorage), newest first. Item details come from sample data by barcode; nothing goes to SAP.
+        // (sessionStorage), newest first. Item details come from the sample products (data/products.json); nothing goes
+        // to SAP.
         const SCANNED_KEY = 'bdi_scanned';
         const SCANNED_MSG_KEY = 'bdi_scanned_msg';   // a message for the next page (Item saved / Item deleted)
         const SCANNED_BY = 'Steve Rogers';           // sample name (Figma)
-        const sampleBarcodes = {
-            '19370': { globalNo: '20014863', location: 'A-14', mfr: '1641 2RS', reorder: 'MIN_MAX', brand: 'EBC', description: '1641 2RS Ball Bearing',
-                       part: 'EBC : 1641 2RS : 1641 2RS BALL BEARING ; 1" BORE 2" OD 9/16" WD SR 2 SEALS' }
-        };
-        // A sample item by its barcode or its SAP Global No. (typed on the Barcode Scanner): { key: barcode, item } or null
-        function findSample(code) {
-            if (sampleBarcodes[code]) return { key: code, item: sampleBarcodes[code] };
-            const key = Object.keys(sampleBarcodes).find(function (k) { return sampleBarcodes[k].globalNo === code; });
-            return key ? { key: key, item: sampleBarcodes[key] } : null;
+
+        // What the mock camera "scans", in order: first the EBC 1641 2RS bearing (barcode 19370, the bin label photo),
+        // then the SKF 16290 oil seal, then the other SmartSUPPLY items (products with a reorder rule), round again.
+        // The next item is the one after those already saved, so scanning again before saving gets the same item.
+        // Every scan after the first gets a random barcode.
+        const SCAN_FIRST_BARCODE = '19370';
+        const SCAN_ORDER = ['18151346', '1243529'];
+        let scanProductsPromise = null;
+        function loadScanProducts() {
+            if (!scanProductsPromise) {
+                scanProductsPromise = fetch('data/products.json')
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) { return data.products || []; })
+                    .catch(function () { return []; });
+            }
+            return scanProductsPromise;
         }
-        // Until something is saved in this tab, the table shows one sample row so the page isn't empty
-        const sampleScanned = [
-            { barcode: '28105', location: 'B-03', qty: 2, scanned: '11/30/2026 14:22', scannedBy: SCANNED_BY, mfr: '6205-2RS',
-              reorder: 'MIN_MAX', brand: 'SKF', description: '6205-2RS Ball Bearing',
-              part: 'SKF : 6205-2RS : 6205-2RS BALL BEARING ; 25MM BORE 52MM OD 15MM WD 2 SEALS' }
-        ];
+        function ssOf(product) { return (product.scenarios && product.scenarios.ss) || {}; }
+        function nextScanProduct(products) {
+            const order = SCAN_ORDER.concat(products.filter(function (p) {
+                return ssOf(p).reorder && SCAN_ORDER.indexOf(p.bdiNo) < 0;
+            }).map(function (p) { return p.bdiNo; }));
+            const bdiNo = order[readScanned().length % order.length];
+            return products.find(function (p) { return p.bdiNo === bdiNo; }) || null;
+        }
+        // A product's fields as the scanner and the scanned items show them. SAP Global No. = the product title.
+        function scanItemOf(product) {
+            const ss = ssOf(product);
+            return {
+                bdiNo: product.bdiNo, globalNo: product.title, location: ss.bin || '', mfr: product.mfrPart,
+                reorder: ss.reorder ? ss.reorder.type : '', brand: product.brand, description: product.description || '',
+                keepFillMax: ss.reorder && ss.reorder.type === 'KEEP_FILL' ? String(ss.reorder.maxOrder) : '',   // KeepFill items only
+                part: [product.brand.toUpperCase(), product.mfrPart, product.name].join(' : ')
+            };
+        }
+        // A typed SAP Global No. (or Mfr Part No. or BDI No.), any case
+        function findScanProduct(products, typed) {
+            const t = typed.trim().toUpperCase();
+            return products.find(function (p) {
+                return [p.title, p.mfrPart, p.bdiNo].some(function (v) { return String(v).toUpperCase() === t; });
+            }) || null;
+        }
+
         function readScanned() {
             try {
-                const raw = sessionStorage.getItem(SCANNED_KEY);
-                if (raw === null) return sampleScanned.map(function (i) { return Object.assign({}, i); });
-                const list = JSON.parse(raw);
+                const list = JSON.parse(sessionStorage.getItem(SCANNED_KEY) || '[]');
                 return Array.isArray(list) ? list : [];
             } catch (err) { return []; }
         }
@@ -2300,14 +2328,55 @@
                 bsHint.hidden = on;
                 bsQtyLabel.hidden = !on;
             };
+            // The scanned (or looked up) product's fields (scanItemOf), saved with the item; null for an unknown number
+            let bsItem = null;
+            let bsProducts = [];
+            const fillBs = function (item) {
+                bsItem = item;
+                setBsDetailsEnabled(true);
+                document.getElementById('bs_reorder').value = item ? item.reorder : '';
+                document.getElementById('bs_part').value = item ? item.part : '';
+                // KeepFill Max, right of Reorder Type: only for a KeepFill item (BDI 1243529)
+                const keepFill = item ? item.keepFillMax : '';
+                document.getElementById('bs_keepfill_field').hidden = !keepFill;
+                document.getElementById('bs_keepfill').value = keepFill;
+                // Above the pill: a KeepFill item asks for the quantity wanted, the others for what's in the bin
+                bsQtyLabel.textContent = keepFill ? 'Enter Desired Quantity' : 'Enter Quantity in Bin';
+            };
+            // "Save and Review (n)": how many items are saved and waiting for review
+            const bsReview = document.getElementById('bs_review');
+            const setBsReviewCount = function () {
+                const n = readScanned().length;
+                bsReview.textContent = 'Save and Review' + (n ? ' (' + n + ')' : '');
+            };
+            setBsReviewCount();
             const clearBs = function () {
                 bsForm.reset();
                 bsBarcode.value = '';   // reset() doesn't clear a hidden field
+                bsItem = null;
+                document.getElementById('bs_keepfill_field').hidden = true;
+                bsQtyLabel.textContent = 'Enter Quantity in Bin';
                 setBsDetailsEnabled(false);
                 setBsQty(1);
                 showBsError(false);
                 bsScanLink.focus();     // ready for the next scan
             };
+            // Prototype only, not for production: Reset (next to WIP) removes every scanned item, here and on
+            // scanned_items.html, and clears the form, so the demo starts over with BDI 18151346
+            const bsReset = document.getElementById('bs_reset');
+            if (bsReset) {
+                bsReset.addEventListener('click', function () {
+                    try {
+                        sessionStorage.removeItem(SCANNED_KEY);
+                        sessionStorage.removeItem(SCANNED_MSG_KEY);
+                    } catch (err) { /* private mode: nothing kept anyway */ }
+                    history.replaceState(null, '', location.pathname + (/[?&]net=off/.test(location.search) ? '?net=off' : ''));   // drop ?scan / &sku
+                    clearBs();
+                    setBsReviewCount();
+                    bsReset.focus();
+                    showPageMessage('Prototype reset: all scanned items removed');
+                });
+            }
             setBsQty(1);
 
             bsPill.querySelector('.plp-qty-minus').addEventListener('click', function () {
@@ -2326,19 +2395,18 @@
                 setBsQty(parseInt(typed, 10));
             });
 
-            // Or the SAP Global No., typed next to the icon: Enter (or leaving the field) looks it up. A sample item fills its
-            // details; any other number leaves them empty. It stands in for the barcode from then on.
+            // Or the SAP Global No., typed next to the icon: Enter (or leaving the field) looks it up in the sample
+            // products. A match fills its details; any other number leaves them empty. It stands in for the barcode.
             const bsGlobal = document.getElementById('bs_global');
             const applyBsGlobal = function () {
                 const typed = bsGlobal.value.trim();
                 if (!typed) return false;
-                const hit = findSample(typed);
-                bsBarcode.value = hit ? hit.key : typed;
-                setBsDetailsEnabled(true);
-                document.getElementById('bs_reorder').value = hit ? hit.item.reorder : '';
-                document.getElementById('bs_part').value = hit ? hit.item.part : '';
+                const product = findScanProduct(bsProducts, typed);
+                const hit = !!product;
+                bsBarcode.value = typed;
+                fillBs(product ? scanItemOf(product) : null);
                 showBsError(false);
-                bsStatus.textContent = 'SAP Global No. ' + typed + (hit ? ' found' : ' entered') + '. Enter the quantity in the bin.';
+                bsStatus.textContent = 'SAP Global No. ' + typed + (hit ? ' found' : ' entered') + '. ' + bsQtyLabel.textContent + '.';   // the label above the pill
                 return true;
             };
             bsGlobal.addEventListener('keydown', function (e) {
@@ -2348,16 +2416,25 @@
             });
             bsGlobal.addEventListener('change', applyBsGlobal);
 
-            // Back from the mock camera (barcode_camera.html returns here with ?scan=<code>): the scanned item's details (sample
-            // data), the quantity at 1, ready to change. The query string is then dropped, so a reload starts empty.
-            const scanned = new URLSearchParams(window.location.search).get('scan');
+            // Back from the mock camera (barcode_camera.html returns here with ?scan=<barcode>&sku=<BDI No.>): the scanned
+            // product's details (data/products.json), the quantity at 1, ready to change. The query string is then dropped,
+            // so a reload starts empty.
+            const bsQuery = new URLSearchParams(window.location.search);
+            const scanned = bsQuery.get('scan');
+            const scannedSku = bsQuery.get('sku');
+            loadScanProducts().then(function (products) {
+                bsProducts = products;
+                if (!scanned || bsBarcode.value !== scanned) return;   // cleared or changed meanwhile
+                const sku = scannedSku || (scanned === SCAN_FIRST_BARCODE ? SCAN_ORDER[0] : '');
+                const product = products.find(function (p) { return p.bdiNo === sku; });
+                const item = product ? scanItemOf(product) : null;
+                fillBs(item);
+                bsGlobal.value = item ? item.globalNo : '';
+                if (item && item.keepFillMax) bsStatus.textContent = 'Barcode ' + scanned + ' scanned. ' + bsQtyLabel.textContent + '.';
+            });
             if (scanned && /^[0-9A-Za-z-]{1,40}$/.test(scanned)) {
-                const item = sampleBarcodes[scanned] || { reorder: '', part: '' };
                 bsBarcode.value = scanned;
-                bsGlobal.value = item.globalNo || '';
                 setBsDetailsEnabled(true);
-                document.getElementById('bs_reorder').value = item.reorder;
-                document.getElementById('bs_part').value = item.part;
                 setBsQty(1);
                 bsStatus.textContent = 'Barcode ' + scanned + ' scanned. Enter the quantity in the bin.';
                 bsQtyInput.focus();
@@ -2395,20 +2472,22 @@
                 if (!bsBarcode.value.trim()) { showBsError(true); bsScanLink.focus(); return; }
                 const code = bsBarcode.value.trim();
                 const qty = parseInt(bsPill.dataset.qty, 10) || 1;
-                const found = findSample(code);
-                const known = found ? found.item : {};
+                const known = bsItem || {};
                 const reorder = document.getElementById('bs_reorder').value.trim();
                 const part = document.getElementById('bs_part').value.trim();
                 const list = readScanned();
-                const at = list.findIndex(function (i) { return i.barcode === code; });
+                // The same product again (scanned or typed) adds to its quantity
+                const at = list.findIndex(function (i) { return known.bdiNo ? i.bdiNo === known.bdiNo : i.barcode === code; });
                 let item;
                 if (at > -1) {
                     item = list.splice(at, 1)[0];
                     item.qty = (parseInt(item.qty, 10) || 0) + qty;
                     if (reorder) item.reorder = reorder;
                     if (part) item.part = part;
+                    if (known.globalNo) item.globalNo = known.globalNo;
+                    if (known.keepFillMax) item.keepFillMax = known.keepFillMax;
                 } else {
-                    item = { barcode: code, location: known.location || '', qty: qty, scannedBy: SCANNED_BY, mfr: known.mfr || '',
+                    item = { barcode: code, bdiNo: known.bdiNo || '', globalNo: known.globalNo || '', keepFillMax: known.keepFillMax || '', location: known.location || '', qty: qty, scannedBy: SCANNED_BY, mfr: known.mfr || '',
                              reorder: reorder, brand: known.brand || '', description: known.description || '', part: part };
                 }
                 item.scanned = scanTime(new Date());
@@ -2419,36 +2498,68 @@
                     window.location.href = 'scanned_items.html';
                     return;
                 }
-                clearBs();   // Save and scan more (and Enter): ready for the next scan, the cursor in Scan Barcode
+                clearBs();   // Save and scan more (and Enter): ready for the next scan, the cursor on the scanner icon
+                setBsReviewCount();
                 showPageMessage('Item saved');
             });
         } // end if (bsForm)
 
         // Mock camera (barcode_camera.html; prototype only, no camera): the photo of a bin label "scans" for about two
         // seconds, then the frame turns green with the number; at 3 seconds it goes back to the Barcode Scanner with
-        // ?scan=<code> (replace, so Back skips this page). Cancel or the X goes back without a scan.
+        // ?scan=<barcode>&sku=<BDI No.> (replace, so Back skips this page). Cancel or the X goes back without a scan.
+        // The item is the next one in the scan order (nextScanProduct): the first scan is the bin label photo (19370);
+        // later scans draw that item's label with a random barcode.
         const camEl = document.getElementById('cam');
         if (camEl) {
-            const camCode = '19370';
-            const camFound = setTimeout(function () {
-                camEl.classList.add('is-found');
-                document.getElementById('cam_status').textContent = 'Barcode ' + camCode + ' found';
-            }, 2000);
-            const camDone = setTimeout(function () {
-                window.location.replace('barcode_scanner.html?scan=' + camCode);
-            }, 3000);
+            let camTimers = [];
+            let camCancelled = false;
             camEl.addEventListener('click', function (e) {
-                if (e.target instanceof Element && e.target.closest('a')) { clearTimeout(camFound); clearTimeout(camDone); }
+                if (e.target instanceof Element && e.target.closest('a')) { camCancelled = true; camTimers.forEach(clearTimeout); }
+            });
+            // A bin label like images/barcode/bin_label_19370.svg: name and bin at the top, bars drawn from the barcode
+            const camLabel = function (product, code) {
+                const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+                let seed = parseInt(code, 10) || 1;
+                const rand = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+                let bars = '';
+                for (let x = 26; x < 330;) {
+                    const w = [2, 2, 3, 4, 6][Math.floor(rand() * 5)];
+                    bars += '<rect x="' + x + '" y="44" width="' + w + '" height="92"/>';
+                    x += w + (rand() < 0.55 ? 0 : [2, 4, 6, 8][Math.floor(rand() * 4)]);
+                }
+                const bin = ssOf(product).bin;
+                return '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="190" viewBox="0 0 360 190">' +
+                    '<rect width="360" height="190" rx="6" fill="#fff"/>' +
+                    '<text x="24" y="30" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#000">' + esc(product.brand + ' ' + product.mfrPart) + '</text>' +
+                    (bin ? '<text x="336" y="30" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#414143" text-anchor="end">BIN ' + esc(bin) + '</text>' : '') +
+                    '<g fill="#000">' + bars + '</g>' +
+                    '<text x="180" y="166" font-family="Courier New, monospace" font-size="22" letter-spacing="6" fill="#000" text-anchor="middle">' + esc(code) + '</text></svg>';
+            };
+            loadScanProducts().then(function (products) {
+                if (camCancelled) return;
+                const product = nextScanProduct(products);
+                const first = readScanned().length === 0;
+                let code = SCAN_FIRST_BARCODE;
+                if (!first) {
+                    do { code = String(10000 + Math.floor(Math.random() * 90000)); } while (code === SCAN_FIRST_BARCODE);
+                    if (product) camEl.querySelector('.cam-photo').src = 'data:image/svg+xml,' + encodeURIComponent(camLabel(product, code));
+                }
+                camTimers.push(setTimeout(function () {
+                    camEl.classList.add('is-found');
+                    document.getElementById('cam_status').textContent = 'Barcode ' + code + ' found';
+                }, 2000));
+                camTimers.push(setTimeout(function () {
+                    window.location.replace('barcode_scanner.html?scan=' + code + (product ? '&sku=' + product.bdiNo : ''));
+                }, 3000));
             });
         } // end if (camEl)
 
-        // Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY). The table of saved scans (zebra rows,
-        // the first column links the Mfr Part No to the product page) and Submit; the details view (?item=<barcode>)
+        // Scanned Items (scanned_items.html), Figma "scanned items" (SmartSUPPLY), titled Scanned Locations. A card per
+        // saved scan and Submit; the details view (?item=<barcode>, from the card's pencil)
         // is read only until Edit opens Barcode and Quantity (the button becomes Save). Delete removes the item and
         // goes back to the table.
         const siEl = document.getElementById('scanned_items');
         if (siEl) {
-            const siRows = document.getElementById('si_rows');
             const siSubmit = document.getElementById('si_submit');
             let siList = readScanned();
             const siMessage = (function () {
@@ -2456,95 +2567,201 @@
             })();
             const announce = function (text) { showPageMessage(text); };   // the message is a status (read out)
 
-            // The Mfr Part No as a link to the product page (sample PDP); empty without one
-            const siProductLink = function (item) {
-                if (!item.mfr) return null;
-                const link = document.createElement('a');
-                link.className = 'orders-link';
-                link.href = 'pdp_SS.html';
-                link.textContent = item.mfr;
-                return link;
-            };
-            // The edit icon: opens the item's details (Delete / Edit)
-            const siEditLink = function (item) {
-                const edit = document.createElement('a');
-                edit.className = 'si-edit';
-                edit.href = 'scanned_items.html?item=' + encodeURIComponent(item.barcode);
-                edit.setAttribute('aria-label', 'Edit ' + (item.mfr || 'barcode ' + item.barcode));
-                const editIcon = document.createElement('img');
-                editIcon.src = 'images/icons/orders/edit_24.svg';
-                editIcon.alt = '';
-                editIcon.width = 24;
-                editIcon.height = 24;
-                edit.append(editIcon);
-                return edit;
-            };
             const siText = function (value) { return value === undefined || value === null ? '' : String(value); };
-            const siFields = [['Location ID', 'location'], ['Qty', 'qty'], ['Scanned', 'scanned'], ['Mfr Part No', 'mfr'],
-                ['Reorder Type', 'reorder'], ['Brand', 'brand'], ['Description', 'description'], ['Part Info', 'part']];
-            const siVRows = document.getElementById('si_vrows');
-
-            const renderSiTable = function () {
-                siRows.textContent = '';
-                siList.forEach(function (item, n) {
-                    const tr = document.createElement('tr');
-                    if (n % 2 === 0) tr.className = 'is-alt';   // Figma: the first row is blue
-                    // First column (no header text): the Mfr Part No again, as a link to the product page
-                    const first = document.createElement('td');
-                    const link = siProductLink(item);
-                    if (link) first.append(link);
-                    tr.append(first);
-                    siFields.forEach(function (field, c) {
-                        const td = document.createElement('td');
-                        td.textContent = siText(item[field[1]]);
-                        if (c >= 6) td.className = 'si-wrap';   // Description, Part Info
-                        tr.append(td);
-                    });
-                    // Far right: the edit icon
-                    const editCell = document.createElement('td');
-                    editCell.className = 'si-edit-cell';
-                    editCell.append(siEditLink(item));
-                    tr.append(editCell);
-                    siRows.append(tr);
-                });
-
-                // The second table: the same items on their side. A row per field (its name in the first cell), a
-                // column per item (every other column blue, as the rows above), then the edit icons.
-                siVRows.textContent = '';
-                const vRow = function (label, fill) {
-                    const tr = document.createElement('tr');
-                    const th = document.createElement('th');
-                    th.scope = 'row';
-                    if (label) th.textContent = label;
-                    else { const sr = document.createElement('span'); sr.className = 'pdp-visually-hidden'; sr.textContent = 'Product'; th.append(sr); }
-                    tr.append(th);
-                    siList.forEach(function (item, n) {
-                        const td = document.createElement('td');
-                        if (n % 2 === 0) td.className = 'si-v-alt';
-                        fill(td, item);
-                        tr.append(td);
-                    });
-                    siVRows.append(tr);
-                    return tr;
-                };
-                vRow('', function (td, item) { const link = siProductLink(item); if (link) td.append(link); });
-                // Part Info wraps inside the column the other fields set (.si-v-wrap), so it never widens it
-                siFields.forEach(function (field) {
-                    vRow(field[0], function (td, item) {
-                        if (field[1] !== 'part') { td.textContent = siText(item[field[1]]); return; }
-                        const wrap = document.createElement('span');
-                        wrap.className = 'si-v-wrap';
-                        wrap.textContent = siText(item.part);
-                        td.append(wrap);
-                    });
-                });
-                vRow('Edit', function (td, item) { td.classList.add('si-v-edit'); td.append(siEditLink(item)); });
-                document.getElementById('si_vtable_wrap').hidden = siList.length === 0;
-
-                document.getElementById('si_empty').hidden = siList.length > 0;
-                siSubmit.disabled = siList.length === 0;
-                siSubmit.classList.toggle('btn--disabled', siList.length === 0);
+            // SAP Global No. for items saved before it was kept with them: from data/products.json, by BDI No.
+            let siProducts = [];
+            const siGlobalOf = function (item) {
+                if (item.globalNo) return item.globalNo;
+                const product = item.bdiNo && siProducts.find(function (p) { return p.bdiNo === item.bdiNo; });
+                return product ? product.title : '';
             };
+            // A KeepFill item's max (data/products.json, scenarios.ss.reorder.maxOrder), for items saved before it was kept
+            const siKeepFillMaxOf = function (item) {
+                if (item.keepFillMax) return item.keepFillMax;
+                const product = item.bdiNo && siProducts.find(function (p) { return p.bdiNo === item.bdiNo; });
+                const reorder = product && product.scenarios && product.scenarios.ss && product.scenarios.ss.reorder;
+                return reorder && reorder.type === 'KEEP_FILL' ? String(reorder.maxOrder) : '';
+            };
+            // One read-only box: its name on the top border (dt), the value inside (dd); a <dl> of its own
+            const siBox = function (label, value, wide) {
+                const box = document.createElement('dl');
+                box.className = 'si-box' + (wide ? ' si-box--wide' : '');
+                const dt = document.createElement('dt');
+                dt.className = 'si-box-label';
+                dt.textContent = label;
+                const dd = document.createElement('dd');
+                dd.className = 'si-box-value';
+                dd.textContent = siText(value);
+                dd.title = siText(value);   // the whole value on hover when it's cut short
+                box.append(dt, dd);
+                return box;
+            };
+            const siCardRow = function () {
+                const row = document.createElement('div');
+                row.className = 'si-card-row';
+                Array.prototype.slice.call(arguments).forEach(function (el) { row.append(el); });
+                return row;
+            };
+            const siCards = document.getElementById('si_cards');
+
+            // The quantity box and its pencil (Figma "edit - WIP", 32px). The pencil makes the quantity editable in place
+            // (the box turns white with a blue border) and shows Delete (red) and Save (yellow) under it; Save or Enter
+            // saves, the pencil again or Escape cancels, Delete removes the item. Submit waits while a card is being
+            // edited. Qty on Hand can be 0 (an empty bin); Qty to Order (KeepFill) is 1 or more.
+            let siEditing = 0;
+            const setSiSubmitState = function () {
+                const off = siList.length === 0 || siEditing > 0;
+                siSubmit.disabled = off;
+                siSubmit.classList.toggle('btn--disabled', off);
+            };
+            const siQtyRow = function (item) {
+                const label = item.reorder === 'KEEP_FILL' ? 'Qty to Order' : 'Qty on Hand';
+                const min = item.reorder === 'KEEP_FILL' ? 1 : 0;
+                const what = siGlobalOf(item) || 'barcode ' + item.barcode;
+                const name = label + ' for ' + what;
+                const box = siBox(label, item.qty);
+                const dd = box.querySelector('dd');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'si-edit';
+                btn.setAttribute('aria-label', 'Edit ' + name);
+                btn.setAttribute('aria-expanded', 'false');
+                const icon = document.createElement('img');
+                icon.src = 'images/icons/orders/edit_32.svg';
+                icon.alt = '';
+                icon.width = icon.height = 32;
+                btn.append(icon);
+                const error = document.createElement('p');
+                error.className = 'si-card-error';
+                error.id = 'si_qty_error_' + item.barcode;
+                error.hidden = true;
+                // Delete and Save, under the quantity while editing
+                const actions = document.createElement('div');
+                actions.className = 'si-card-actions';
+                actions.id = 'si_card_actions_' + item.barcode;
+                actions.hidden = true;
+                btn.setAttribute('aria-controls', actions.id);
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'btn btn--cancel si-card-delete';
+                del.textContent = 'Delete';
+                del.setAttribute('aria-label', 'Delete ' + what);
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'button';
+                saveBtn.className = 'btn btn--primary si-card-save';
+                saveBtn.textContent = 'Save';
+                saveBtn.setAttribute('aria-label', 'Save ' + name);
+                actions.append(del, saveBtn);
+                let input = null;
+                const setMode = function (editing) {
+                    box.classList.toggle('is-editing', editing);
+                    actions.hidden = !editing;
+                    btn.setAttribute('aria-expanded', String(editing));
+                    siEditing += editing ? 1 : -1;
+                    setSiSubmitState();
+                };
+                const showError = function (text) {
+                    error.textContent = text;
+                    error.hidden = !text;
+                    if (input) { if (text) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
+                };
+                const close = function () {
+                    input = null;
+                    dd.textContent = siText(item.qty);
+                    dd.title = siText(item.qty);
+                    showError('');
+                    setMode(false);
+                    btn.focus();
+                };
+                const save = function () {
+                    const typed = input.value.trim();
+                    if (!/^[0-9]+$/.test(typed) || parseInt(typed, 10) < min) {
+                        showError(min ? 'Enter a whole number, 1 or more' : 'Enter a whole number, 0 or more');
+                        input.focus();
+                        return;
+                    }
+                    item.qty = parseInt(typed, 10);
+                    saveScanned(siList);
+                    close();
+                    announce(label + ' saved');
+                };
+                btn.addEventListener('click', function () {
+                    if (input) { close(); return; }   // the pencil again: cancel
+                    input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'si-box-input';
+                    input.inputMode = 'numeric';
+                    input.autocomplete = 'off';
+                    input.value = siText(item.qty);
+                    input.setAttribute('aria-label', name);
+                    input.setAttribute('aria-describedby', error.id);
+                    input.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') { e.preventDefault(); save(); }
+                        else if (e.key === 'Escape') { e.preventDefault(); close(); }
+                    });
+                    dd.textContent = '';
+                    dd.removeAttribute('title');
+                    dd.append(input);
+                    setMode(true);
+                    input.focus();
+                    input.select();
+                });
+                saveBtn.addEventListener('click', function () { if (input) save(); });
+                actions.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && input) { e.preventDefault(); close(); }
+                });
+                // Delete: the card goes; the cursor moves to the next card's pencil (or the one before, or Scan a Location)
+                del.addEventListener('click', function () {
+                    if (!input) return;   // only while this card is being edited
+                    const li = wrap.closest('.si-card');
+                    const next = li.nextElementSibling || li.previousElementSibling;
+                    siList = siList.filter(function (i) { return i !== item; });
+                    saveScanned(siList);
+                    siEditing -= 1;
+                    li.remove();
+                    siCards.hidden = siList.length === 0;
+                    document.getElementById('si_empty').hidden = siList.length > 0;
+                    setSiSubmitState();
+                    if (next) next.querySelector('.si-edit').focus();
+                    else document.querySelector('#si_empty a').focus();
+                    announce('Item deleted');
+                });
+                const wrap = document.createElement('div');
+                wrap.className = 'si-card-qty';
+                // KeepFill: its Max Keep_Fill (read only) first, then Qty to Order and the pencil
+                const max = item.reorder === 'KEEP_FILL' ? siKeepFillMaxOf(item) : '';
+                wrap.append(max ? siCardRow(siBox('Max Keep_Fill', max), box, btn) : siCardRow(box, btn), error, actions);
+                return wrap;
+            };
+
+            // A card per item (Figma "barcode label | fields"): SAP Global; BDI and EA of; Loc and Fill Type; then Qty on
+            // Hand (for a KeepFill item: Max Keep_Fill, then Qty to Order, as the scanner's "Enter Desired Quantity") and the pencil.
+            // EA of (the pack quantity) isn't in the sample data yet: 1.
+            const renderSiTable = function () {
+                siCards.textContent = '';
+                siEditing = 0;   // a fresh list: nothing being edited
+                siList.forEach(function (item) {
+                    const li = document.createElement('li');
+                    li.className = 'si-card';
+                    const body = document.createElement('div');
+                    body.className = 'si-card-body';
+                    body.append(
+                        siCardRow(siBox('SAP Global', siGlobalOf(item), true)),
+                        siCardRow(siBox('BDI', item.bdiNo), siBox('EA of', item.packQty || 1)),
+                        siCardRow(siBox('Loc', item.location), siBox('Fill Type', item.reorder)),
+                        siQtyRow(item)
+                    );
+                    li.append(body);
+                    siCards.append(li);
+                });
+                siCards.hidden = siList.length === 0;
+                document.getElementById('si_empty').hidden = siList.length > 0;
+                setSiSubmitState();
+            };
+            loadScanProducts().then(function (products) {   // fills in any missing SAP Global No.
+                siProducts = products;
+                if (!document.getElementById('si_list_view').hidden && siList.some(function (i) { return !i.globalNo || (i.reorder === 'KEEP_FILL' && !i.keepFillMax); })) renderSiTable();
+            });
 
             const code = new URLSearchParams(window.location.search).get('item');
             const current = code === null ? null : siList.find(function (i) { return i.barcode === code; });
@@ -2623,20 +2840,74 @@
                 // Table view
                 if (code !== null) history.replaceState(null, '', window.location.pathname);   // unknown item: the table
                 renderSiTable();
+                // Submit (prototype): the modal waits for the network (4 seconds), then submits (4 seconds); then the list
+                // is emptied (Figma "scanned items | empty") and a green "Submitted" message shows at the upper right.
+                const siModal = document.getElementById('si_modal');
+                // It can't be closed while it runs: Escape is ignored, and if the browser closes it anyway it opens again
+                let siSubmitting = false;
+                siModal.addEventListener('cancel', function (e) { e.preventDefault(); });
+                siModal.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.preventDefault(); });
+                siModal.addEventListener('close', function () { if (siSubmitting) siModal.showModal(); });
+                const siModalStep = function (title, spinning) {
+                    document.getElementById('si_modal_title').textContent = title;
+                    document.getElementById('si_modal_offline').hidden = spinning;
+                    document.getElementById('si_modal_spinner').hidden = !spinning;
+                    document.getElementById('si_modal_status').textContent = title;
+                };
                 siSubmit.addEventListener('click', function () {
-                    if (!siList.length) return;
-                    const count = siList.length;
-                    siList = [];
-                    saveScanned(siList);
-                    renderSiTable();
-                    announce(count === 1 ? '1 item submitted' : count + ' items submitted');
+                    if (!siList.length || siModal.open) return;
+                    clearInterval(siNoConnection);   // the lost-signal demo stops here
+                    siModalStep('Waiting for Network Connection', false);
+                    siSubmitting = true;
+                    siModal.showModal();
+                    setTimeout(function () { siModalStep('Submitting Quantities', true); }, 4000);
+                    setTimeout(function () {
+                        siList = [];
+                        saveScanned(siList);
+                        siSubmitting = false;
+                        siModal.close();
+                        renderSiTable();   // the empty list: "No scanned items. Scan a Location", Submit gray
+                        document.getElementById('si_toast').hidden = false;   // "Submitted", until its X closes it
+                        document.getElementById('si_status').textContent = 'Submitted';
+                        document.querySelector('#si_empty a').focus();
+                    }, 8000);
                 });
             }
             if (siMessage) announce(siMessage);
+            const siToastClose = document.getElementById('si_toast_close');
+            if (siToastClose) {
+                siToastClose.addEventListener('click', function () {
+                    document.getElementById('si_toast').hidden = true;
+                    document.getElementById('si_status').textContent = '';
+                    const link = document.querySelector('#si_empty a');
+                    if (link && !document.getElementById('si_empty').hidden) link.focus();
+                });
+            }
+
+            // Prototype only, not for production: Reset (next to WIP, as on the Barcode Scanner) removes every scanned
+            // item, here and on barcode_scanner.html
+            const siReset = document.getElementById('si_reset');
+            if (siReset) {
+                siReset.addEventListener('click', function () {
+                    try {
+                        sessionStorage.removeItem(SCANNED_KEY);
+                        sessionStorage.removeItem(SCANNED_MSG_KEY);
+                    } catch (err) { /* private mode: nothing kept anyway */ }
+                    if (current) {   // details view: back to the (empty) list
+                        setScannedMessage('Prototype reset: all scanned items removed');
+                        window.location.replace('scanned_items.html');
+                        return;
+                    }
+                    siList = [];
+                    renderSiTable();
+                    siReset.focus();
+                    announce('Prototype reset: all scanned items removed');
+                });
+            }
 
             // Prototype only: a lost-signal demo. Every 8 seconds the message bar shows "No Connection" (error style) for
             // 2 seconds.
-            setInterval(function () { showPageMessage('No Connection', true, false, 2000); }, 8000);
+            const siNoConnection = setInterval(function () { showPageMessage('No Connection', true, false, 2000); }, 8000);
         } // end if (siEl)
 
         // Prototype only (orders_B2B.html, quotes_B2B.html, invoices_B2B.html): the corner switches (.proto-toggle)

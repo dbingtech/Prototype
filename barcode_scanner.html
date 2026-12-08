@@ -20,20 +20,31 @@
           <li class="breadcrumb-item active" aria-current="page">Barcode Scanner</li>
         </ol>
       </nav>
+      <div class="bs-proto">
+        <!-- Prototype only, not for production: removes every scanned item (here and on scanned_items.html) so the
+             demo starts over with BDI 18151346 (script.js). Green dashed like the WIP label. The page's messages show
+             just left of it. -->
+        <button type="button" class="bs-reset" id="bs_reset">Reset</button>
+        <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
+        <p class="account-wip">WIP</p>
+      </div>
     </div>
 
     <div id="main">
       <!-- Barcode Scanner (SmartSUPPLY), Figma "barcode scanner" (SmartSUPPLY - WIP), opened from the Action Center's
-           yellow button. Scan a barcode (the icon opens a mock camera that comes back with ?scan=<code> and fills the
-           fields), set the quantity, then Save and scan more, which adds the item to scanned_items.html (this browser tab only, sample
+           yellow button. Scan a barcode (the icon opens a mock camera that comes back with ?scan=<code>&sku=<BDI No.> and fills
+           the fields from data/products.json: first BDI 18151346, then 1243529, then the other items with a reorder rule), set the quantity, then Save and scan more, which adds the item to scanned_items.html (this browser tab only, sample
            data) and clears the form for the next scan, or Save and Review, which adds it and opens that page; Cancel goes
            back to the Action Center. During an
            Assisted Service Mode session the ASM bar shows above the header (script.js). Styles in _barcode-scanner.scss. -->
       <div class="orders bs" id="barcode_scanner">
         <div class="wip-title-row bs-title-row">
           <h1 class="page-title">Scan Item</h1>
-          <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
-          <p class="account-wip">WIP</p>
+          <!-- The customer (sample company "Stark Industries", prototype only), opposite the title: Figma "stark - WIP" -->
+          <div class="bs-company">
+            <img class="bs-company-mark" src="images/logos/customers/stark_globe_40.svg" alt="" width="40" height="40">
+            <p class="bs-company-name"><span class="bs-company-name-main">STARK</span> <span class="bs-company-name-sub">INDUSTRIES</span></p>
+          </div>
         </div>
         <p class="bs-hint" id="bs_hint">Click the barcode icon to start scanning.</p>
 
@@ -72,11 +83,22 @@
           </div>
           <p class="bs-error" id="bs_barcode_error" hidden>Scan a barcode or enter an SAP Global No</p>
 
-          <div class="bs-field">
-            <label class="pdp-visually-hidden" for="bs_reorder">Reorder Type</label>
-            <div class="bs-control">
-              <input type="text" class="bs-input" id="bs_reorder" placeholder="Reorder Type" autocomplete="off" disabled>
-              <span class="bs-float" aria-hidden="true">Reorder Type</span>
+          <!-- Reorder Type, and to its right, only for a KeepFill item (BDI 1243529), its KeepFill Max from data/products.json
+               (Figma "KeepFill Max"); script.js shows and fills it -->
+          <div class="bs-row">
+            <div class="bs-field">
+              <label class="pdp-visually-hidden" for="bs_reorder">Reorder Type</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="bs_reorder" placeholder="Reorder Type" autocomplete="off" disabled>
+                <span class="bs-float" aria-hidden="true">Reorder Type</span>
+              </div>
+            </div>
+            <div class="bs-field" id="bs_keepfill_field" hidden>
+              <label class="pdp-visually-hidden" for="bs_keepfill">KeepFill Max</label>
+              <div class="bs-control">
+                <input type="text" class="bs-input" id="bs_keepfill" placeholder="KeepFill Max" autocomplete="off" readonly>
+                <span class="bs-float" aria-hidden="true">KeepFill Max</span>
+              </div>
             </div>
           </div>
           <div class="bs-field">
@@ -88,7 +110,7 @@
           </div>
 
           <!-- Quantity pill (script.js, the PLP pill), under Part Info: the trash at 1 clears the item. Once an item is
-               scanned, "Enter Quantity in Bin" shows above it and the hint at the top goes away (script.js). -->
+               scanned, "Enter Quantity in Bin" (for a KeepFill item, "Enter Desired Quantity") shows above it and the hint at the top goes away (script.js). -->
           <p class="bs-qty-label" id="bs_qty_label" hidden>Enter Quantity in Bin</p>
           <div class="bs-qty" id="bs_qty"></div>
 

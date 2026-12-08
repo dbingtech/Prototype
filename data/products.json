@@ -1,5 +1,5 @@
 {
-  "_readme": "Sample product data for the prototype (not live SAP data). Open a PDP with ?sku=<bdiNo>, e.g. pdp.html?sku=27840313. scenarios.guest is the default; each other scenario (b2c, b2b, ss, emp, punchout) only lists what differs. Prices are USD. Specifications list everything after Category, which comes from category. scenarios.ss.reorder is the SmartSUPPLY bin replenishment rule: MIN_MAX with min and max quantities, or KEEP_FILL with maxOrder (the most to order at once).",
+  "_readme": "Sample product data for the prototype (not live SAP data). Open a PDP with ?sku=<bdiNo>, e.g. pdp.html?sku=27840313. scenarios.guest is the default; each other scenario (b2c, b2b, ss, emp, punchout) only lists what differs. Prices are USD. Specifications list everything after Category, which comes from category. scenarios.ss.reorder is the SmartSUPPLY bin replenishment rule: MIN_MAX with min and max quantities, or KEEP_FILL with maxOrder (the most to order at once). scenarios.ss.bin is the sample bin location (Location ID) the Barcode Scanner shows.",
   "products": [
     {
       "bdiNo": "27840313",
@@ -115,7 +115,7 @@
       "scenarios": {
         "guest": { "price": 494.96, "unit": "each", "status": "inStock", "stock": 18 },
         "b2b":   { "was": 509.81, "custNos": ["978-0-429-68665-8"] },
-        "ss":    { "reorder": { "type": "MIN_MAX", "min": 1, "max": 3 } }
+        "ss":    { "bin": "D-11", "reorder": { "type": "MIN_MAX", "min": 1, "max": 3 } }
       }
     },
     {
@@ -161,7 +161,7 @@
       "scenarios": {
         "guest": { "price": 21.74, "unit": "each", "status": "inStock", "stock": 4 },
         "b2b":   { "was": 22.39, "custNos": [] },
-        "ss":    { "reorder": { "type": "MIN_MAX", "min": 5, "max": 20 } }
+        "ss":    { "bin": "C-02", "reorder": { "type": "MIN_MAX", "min": 5, "max": 20 } }
       }
     },
     {
@@ -231,7 +231,7 @@
       "scenarios": {
         "guest": { "price": 18.62, "unit": "each", "status": "inStock", "stock": 28 },
         "b2b":   { "custNos": ["978-0-429-68665-8"] },
-        "ss":    { "reorder": { "type": "KEEP_FILL", "maxOrder": 50 } }
+        "ss":    { "bin": "B-07", "reorder": { "type": "KEEP_FILL", "maxOrder": 50 } }
       }
     },
     {
@@ -253,6 +253,49 @@
       "scenarios": {
         "guest": { "price": 129.0, "unit": "each", "status": "inStock", "stock": 28 },
         "b2b":   { "custNos": ["1287448", "1522642"] }
+      }
+    },
+    {
+      "bdiNo": "18151346",
+      "mfrPart": "1641 2RS",
+      "title": "1641 2RS",
+      "brand": "EBC",
+      "name": "1641 2RS RADIAL BALL BEARING ; 1\" BORE 2\" OD 9/16\" WD SR 2 SEALS",
+      "description": "Single Row Ball Bearing; 1\" Bore; 2\" Outside Diameter; 9/16\" Outer Race Width; 2 Seals; Non Precision; No Filling Slot; No Snap Ring; C3-Loose Internal Clearance; Steel Cage",
+      "category": "Single Row Ball Bearings",
+      "image": null,
+      "prop65": true,
+      "specs": [
+        { "label": "Brand", "value": "EBC" },
+        { "label": "Manufacturer Name", "value": "EBC" },
+        { "label": "Minimum Buy Quantity", "value": "N/A" },
+        { "label": "Weight / Kilogram", "value": "0.1" },
+        { "label": "UNSPSC", "value": "31171504" },
+        { "label": "Enclosure", "value": "2 Seals" },
+        { "label": "Precision Class", "value": "Non Precision" },
+        { "label": "Maximum Capacity / Filling Slot", "value": "No" },
+        { "label": "Rolling Element", "value": "Ball Bearing" },
+        { "label": "Snap Ring", "value": "No" },
+        { "label": "Internal Special Features", "value": "No" },
+        { "label": "Cage Material", "value": "Steel" },
+        { "label": "Enclosure Type", "value": "Contact Seal" },
+        { "label": "Internal Clearance", "value": "C3-Loose" },
+        { "label": "Inch - Metric", "value": "Inch" },
+        { "label": "Category - BDI", "value": "Single Row Ball Bearing" },
+        { "label": "Harmonized Tariff Code", "value": "8482.10.50.68" },
+        { "label": "Noun", "value": "Bearing" },
+        { "label": "Keyword String", "value": "Ball" },
+        { "label": "Manufacturer URL", "value": "http://www.ebcoem.com", "url": "http://www.ebcoem.com" },
+        { "label": "Weight / LBS", "value": "0.221" },
+        { "label": "Long Description", "value": "Single Row Ball Bearing; 1\" Bore; 2\" Outside Diameter; 9/16\" Outer Race Width; 2 Seals; Non Precision; No Filling Slot; No Snap Ring; C3-Loose Internal Clearance; Steel Cage" },
+        { "label": "Outside Diameter", "value": "2 Inch | 50.8 Millimeter" },
+        { "label": "Bore", "value": "1 Inch | 25.4 Millimeter" },
+        { "label": "Outer Race Width", "value": "0.563 Inch | 14.3 Millimeter" }
+      ],
+      "scenarios": {
+        "guest": { "price": 15.45, "unit": "each", "status": "inStock", "stock": 30 },
+        "b2b":   { "was": 15.91, "custNos": [] },
+        "ss":    { "bin": "A-14", "reorder": { "type": "MIN_MAX", "min": 2, "max": 25 } }
       }
     }
   ]
