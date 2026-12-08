@@ -37,6 +37,25 @@
         </div>
         <p class="bs-hint" id="bs_hint">Click the barcode icon to start scanning.</p>
 
+        <!-- Prototype only: from the Action Center's "+" (?net=off), the page first shows a lost connection (Figma "loading
+             page | no connection") for 4 seconds, then "Downloading Catalog" (Figma "loading page"), then the form.
+             script.js runs it; the hidden status line below announces each step. -->
+        <div class="bs-wait" id="bs_wait" hidden>
+          <div class="bs-status bs-status--offline" id="bs_offline">
+            <img class="bs-status-icon" src="images/icons/barcode_scanner/no_wifi_64.svg" alt="" width="64" height="64">
+            <p class="bs-status-text">Connect to a network to download the catalog</p>
+          </div>
+          <div class="bs-status" id="bs_loading" hidden>
+            <span class="bs-spinner" aria-hidden="true">
+              <img src="images/icons/barcode_scanner/spinner_track_32.svg" alt="" width="32" height="32">
+              <img class="bs-spinner-rotor" src="images/icons/barcode_scanner/spinner_rotor_32.svg" alt="" width="32" height="32">
+            </span>
+            <p class="bs-status-text">Downloading Catalog</p>
+          </div>
+          <!-- The yellow "+" (Action Center style), at the right: opens the mock camera -->
+          <a class="ac-cta" href="barcode_camera.html" aria-label="Scan with the camera"><img src="images/icons/action_center/cta_plus.svg" alt="" width="50" height="50"></a>
+        </div>
+
         <form class="bs-form" id="bs_form" novalidate aria-describedby="bs_hint">
           <!-- The barcode reader icon (56px) opens the mock camera (barcode_camera.html), which comes back with the scanned
                barcode; it's kept in the hidden field. Each field's name shows on its top border once it has a value
@@ -44,8 +63,14 @@
           <div class="bs-field bs-field--scan">
             <a class="bs-icon-link" id="bs_scan_link" href="barcode_camera.html" aria-label="Scan with the camera" aria-describedby="bs_barcode_error"><img class="bs-icon" src="images/icons/action_center/barcode_28.svg" alt="" width="56" height="56"></a>
             <input type="hidden" id="bs_barcode">
+            <!-- Or type the item's SAP Global No. (Figma "scan or input"); Enter or leaving the field looks it up -->
+            <div class="bs-control bs-control--global">
+              <label class="pdp-visually-hidden" for="bs_global">SAP Global No.</label>
+              <input type="text" class="bs-input" id="bs_global" placeholder="Enter SAP Global No" autocomplete="off" aria-describedby="bs_barcode_error">
+              <span class="bs-float" aria-hidden="true">SAP Global No</span>
+            </div>
           </div>
-          <p class="bs-error" id="bs_barcode_error" hidden>Scan a barcode first</p>
+          <p class="bs-error" id="bs_barcode_error" hidden>Scan a barcode or enter an SAP Global No</p>
 
           <div class="bs-field">
             <label class="pdp-visually-hidden" for="bs_reorder">Reorder Type</label>
@@ -63,8 +88,8 @@
           </div>
 
           <!-- Quantity pill (script.js, the PLP pill), under Part Info: the trash at 1 clears the item. Once an item is
-               scanned, "Enter Quantity" shows above it and the hint at the top goes away (script.js). -->
-          <p class="bs-qty-label" id="bs_qty_label" hidden>Enter Quantity</p>
+               scanned, "Enter Quantity in Bin" shows above it and the hint at the top goes away (script.js). -->
+          <p class="bs-qty-label" id="bs_qty_label" hidden>Enter Quantity in Bin</p>
           <div class="bs-qty" id="bs_qty"></div>
 
           <div class="bs-buttons">

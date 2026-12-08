@@ -1,5 +1,5 @@
 {
-  "_readme": "Sample product data for the prototype (not live SAP data). Open a PDP with ?sku=<bdiNo>, e.g. pdp.html?sku=27840313. scenarios.guest is the default; each other scenario (b2c, b2b, ss, emp, punchout) only lists what differs. Prices are USD. Specifications list everything after Category, which comes from category.",
+  "_readme": "Sample product data for the prototype (not live SAP data). Open a PDP with ?sku=<bdiNo>, e.g. pdp.html?sku=27840313. scenarios.guest is the default; each other scenario (b2c, b2b, ss, emp, punchout) only lists what differs. Prices are USD. Specifications list everything after Category, which comes from category. scenarios.ss.reorder is the SmartSUPPLY bin replenishment rule: MIN_MAX with min and max quantities, or KEEP_FILL with maxOrder (the most to order at once).",
   "products": [
     {
       "bdiNo": "27840313",
@@ -114,7 +114,8 @@
       ],
       "scenarios": {
         "guest": { "price": 494.96, "unit": "each", "status": "inStock", "stock": 18 },
-        "b2b":   { "was": 509.81, "custNos": ["978-0-429-68665-8"] }
+        "b2b":   { "was": 509.81, "custNos": ["978-0-429-68665-8"] },
+        "ss":    { "reorder": { "type": "MIN_MAX", "min": 1, "max": 3 } }
       }
     },
     {
@@ -128,27 +129,130 @@
       "image": null,
       "prop65": true,
       "specs": [
-        { "label": "Manufacturer Name", "value": "NTN" },
         { "label": "Brand", "value": "NTN" },
-        { "label": "Precision Class", "value": "ABEC 1 | ISO P0" },
+        { "label": "Manufacturer Name", "value": "NTN-SNR" },
+        { "label": "Minimum Buy Quantity", "value": "N/A" },
+        { "label": "Weight / Kilogram", "value": "0.044" },
+        { "label": "UNSPSC", "value": "31171504" },
+        { "label": "EAN", "value": "0692314603741" },
         { "label": "Enclosure", "value": "2 Seals" },
-        { "label": "Rolling Element", "value": "Ball Bearing" },
+        { "label": "Precision Class", "value": "ABEC 1 | ISO P0" },
         { "label": "Maximum Capacity / Filling Slot", "value": "No" },
+        { "label": "Rolling Element", "value": "Ball Bearing" },
         { "label": "Snap Ring", "value": "No" },
-        { "label": "Internal Clearance", "value": "C0-Medium" },
+        { "label": "Internal Special Features", "value": "No" },
         { "label": "Cage Material", "value": "Steel" },
+        { "label": "Enclosure Type", "value": "Non-Contact Seal" },
+        { "label": "Internal Clearance", "value": "C0-Medium" },
         { "label": "Inch - Metric", "value": "Metric" },
+        { "label": "Other Features", "value": "Deep Groove" },
         { "label": "Category - BDI", "value": "Single Row Ball Bearing" },
+        { "label": "Harmonized Tariff Code", "value": "8482.10.50.68" },
         { "label": "Noun", "value": "Bearing" },
+        { "label": "Keyword String", "value": "Ball" },
+        { "label": "Manufacturer URL", "value": "https://www.ntnglobal.com", "url": "https://www.ntnglobal.com" },
         { "label": "Manufacturer Item Number", "value": "6202LLB" },
+        { "label": "Weight / LBS", "value": "0.095" },
         { "label": "Long Description", "value": "Single Row Ball Bearing; 15MM Bore; 35MM Outside Diameter; 11MM Outer Race Width; 2 Seals; ABEC 1 | ISO P0; No Filling Slot; No Snap Ring; C0-Medium Internal Clearance; Steel Cage" },
-        { "label": "Bore", "value": "0.591 Inch | 15 Millimeter" },
-        { "label": "Outside Diameter", "value": "1.378 inch | 35 millimeter" },
-        { "label": "Outer Race Width", "value": "0.433 inch | 11 millimeter" }
+        { "label": "Outer Race Width", "value": "0.433 Inch | 11 Millimeter" },
+        { "label": "Outside Diameter", "value": "1.378 Inch | 35 Millimeter" },
+        { "label": "Bore", "value": "0.591 Inch | 15 Millimeter" }
       ],
       "scenarios": {
         "guest": { "price": 21.74, "unit": "each", "status": "inStock", "stock": 4 },
-        "b2b":   { "was": 22.39, "custNos": [] }
+        "b2b":   { "was": 22.39, "custNos": [] },
+        "ss":    { "reorder": { "type": "MIN_MAX", "min": 5, "max": 20 } }
+      }
+    },
+    {
+      "bdiNo": "18108254",
+      "mfrPart": "10010808",
+      "title": "1050T HUB 1.375 5/16X5/32KW NR 0704617",
+      "brand": "Falk",
+      "name": "1050T HUB 1.375 5/16X5/32KW ; NON-RETURNABLE NR 0704617",
+      "description": "Grid Coupling Hub; 1-3/8\" Bore; 2.63\" Hub Diameter; 3.588\" Flange Outside Diameter; Shaft; Finished Bore; Keyway; 2.38\" Length Thru Bore; 3.588\" Overall Diameter; 1050T Size or Series; No Bushing; Steel; 6000 Max Speed; 3850In-Lbs Torque",
+      "category": "Grid Coupling Hubs",
+      "image": null,
+      "prop65": true,
+      "specs": [
+        { "label": "Manufacturer Name", "value": "FALK" },
+        { "label": "Brand", "value": "FALK" },
+        { "label": "Manufacturer Item Number", "value": "10010808" },
+        { "label": "Long Description", "value": "Grid Coupling Hub; 1-3/8\" Bore; 2.63\" Hub Diameter; 3.588\" Flange Outside Diameter; Shaft; Finished Bore; Keyway; 2.38\" Length Thru Bore; 3.588\" Overall Diameter; 1050T Size or Series; No Bushing; Steel; 6000 Max Speed; 3850In-Lbs Torque" }
+      ],
+      "scenarios": {
+        "guest": { "price": 95.4, "unit": "each", "status": "inStock", "stock": 28 },
+        "b2b":   { "custNos": ["978-0-429-68665-8"] }
+      }
+    },
+    {
+      "bdiNo": "1243529",
+      "mfrPart": "16290",
+      "title": "16290 / 1.625X2.562X0.313 CRWA1 V",
+      "brand": "SKF",
+      "brandUrl": "brands_skf.html",
+      "name": "CRSEAL 16290 / 1.625X2.562X0.313 CRWA1 V ; DBL LIP SEAL",
+      "description": "1-5/8\" Shaft Dia; 2-9/16\" Housing Bore; 5/16\" Nominal Width; Viton Lip; Solid Seal; 5/16\" Actual Width; Spring Loaded; 2 Sealing Lips; Carbon Steel Garter Lip Retainer; Steel Case; CRWA1 Seal Design Code",
+      "category": "Oil Seals",
+      "image": null,
+      "prop65": true,
+      "specs": [
+        { "label": "Brand", "value": "SKF" },
+        { "label": "Manufacturer Name", "value": "SKF" },
+        { "label": "Minimum Buy Quantity", "value": "N/A" },
+        { "label": "Weight / Kilogram", "value": "0.026" },
+        { "label": "UNSPSC", "value": "31411705" },
+        { "label": "EAN", "value": "0085311016988" },
+        { "label": "Generic Design Code", "value": "C_R_CRWA1" },
+        { "label": "Lip Material", "value": "Viton" },
+        { "label": "Solid or Split Seal", "value": "Solid" },
+        { "label": "Inch - Metric", "value": "Inch" },
+        { "label": "Spring Loaded", "value": "Yes" },
+        { "label": "Number of Sealing Lips", "value": "2" },
+        { "label": "Type of Seal", "value": "Oil Seal" },
+        { "label": "Lip Retainer", "value": "Carbon Steel Garter" },
+        { "label": "Case Construction", "value": "Steel" },
+        { "label": "Seal Design Code", "value": "CRWA1" },
+        { "label": "Other Features", "value": "Small | Bore-Tite on OD | Without Inner Case" },
+        { "label": "Category - BDI", "value": "Oil Seals" },
+        { "label": "Product Group - BDI", "value": "350" },
+        { "label": "Harmonized Tariff Code", "value": "4016.93.50.20" },
+        { "label": "Noun", "value": "Seal" },
+        { "label": "Keyword String", "value": "Lip" },
+        { "label": "Manufacturer URL", "value": "http://www2.chicago-rawhide.com/", "url": "http://www2.chicago-rawhide.com/" },
+        { "label": "Manufacturer Item Number", "value": "16290" },
+        { "label": "Weight / LBS", "value": "0.091" },
+        { "label": "Long Description", "value": "1-5/8\" Shaft Dia; 2-9/16\" Housing Bore; 5/16\" Nominal Width; Viton Lip; Solid Seal; 5/16\" Actual Width; Spring Loaded; 2 Sealing Lips; Carbon Steel Garter Lip Retainer; Steel Case; CRWA1 Seal Design Code" },
+        { "label": "Actual Width", "value": "0.313 Inch | 7.95 Millimeter" },
+        { "label": "Shaft Diameter", "value": "1.625 Inch | 41.275 Millimeter" },
+        { "label": "Housing Bore", "value": "2.562 Inch | 65.075 Millimeter" },
+        { "label": "Nominal Width", "value": "0.313 Inch | 7.95 Millimeter" }
+      ],
+      "scenarios": {
+        "guest": { "price": 18.62, "unit": "each", "status": "inStock", "stock": 28 },
+        "b2b":   { "custNos": ["978-0-429-68665-8"] },
+        "ss":    { "reorder": { "type": "KEEP_FILL", "maxOrder": 50 } }
+      }
+    },
+    {
+      "bdiNo": "20095409",
+      "mfrPart": "2656-20",
+      "title": "2656-20",
+      "brand": "Milwaukee Tools",
+      "name": "2656-20 M18 HEX IMPACTDRIVER ; 18V 5-1/2\" L 0-2750RPM 1500\"-LBS",
+      "description": "Impact Driver; M18; 1/4\" Hex",
+      "category": "Impact Drivers",
+      "image": null,
+      "prop65": true,
+      "specs": [
+        { "label": "Manufacturer Name", "value": "MILWAUKEE TOOLS" },
+        { "label": "Brand", "value": "MILWAUKEE TOOLS" },
+        { "label": "Manufacturer Item Number", "value": "2656-20" },
+        { "label": "Long Description", "value": "Impact Driver; M18; 1/4\" Hex" }
+      ],
+      "scenarios": {
+        "guest": { "price": 129.0, "unit": "each", "status": "inStock", "stock": 28 },
+        "b2b":   { "custNos": ["1287448", "1522642"] }
       }
     }
   ]

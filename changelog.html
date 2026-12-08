@@ -50,6 +50,28 @@
       <p class="changelog-intro">One entry per commit, newest first. Each heading is the commit title (the commit time).</p>
 
       <!-- New entries go at the top, just below this line, before each commit. -->
+      <article class="changelog-entry" aria-labelledby="c_2026_12_08_12_05">
+        <h2 id="c_2026_12_08_12_05"><time datetime="2026-12-08T12:05">2026-12-08_12:05</time></h2>
+        <ul>
+          <li><strong>Action Center:</strong> the yellow "+" label now reads "Open VMI Scanner" in a BDI-blue chip with an arrow. It slides in on hover or keyboard focus, and is always shown on MD and smaller (touch screens can't hover).</li>
+          <li><strong>Barcode Scanner (prototype only):</strong> opening it from the Action Center "+" first shows a lost connection ("Connect to a network to download the catalog") for 4 seconds, then "Downloading Catalog" with a spinner for 3 seconds, then the form (Figma "loading page | no connection" and "loading page").</li>
+          <li><strong>Barcode Scanner:</strong> an "Enter SAP Global No" field next to the barcode icon (Figma "scan or input").
+            <ul>
+              <li>Enter or leaving the field looks the number up; a sample item fills in its details. A camera scan fills in the item's SAP Global No.</li>
+              <li>Saving needs a scan or a number ("Scan a barcode or enter an SAP Global No").</li>
+            </ul>
+          </li>
+          <li><strong>Barcode Scanner:</strong> Reorder Type and Part Info stay gray after a scan (read only), and the label above the quantity pill reads "Enter Quantity in Bin".</li>
+          <li><strong>Products (data/products.json, sample data):</strong>
+            <ul>
+              <li>New: Falk 1050T coupling hub (18108254), SKF 16290 oil seal (1243529) and Milwaukee 2656-20 impact driver (20095409). Prices are placeholders.</li>
+              <li>Full specifications for the NTN 6202LLB bearing (17144196) and the SKF 16290 oil seal, from the live site.</li>
+              <li>SmartSUPPLY reorder rules: 17144196 Min-Max 5 / 20, 21525869 Min-Max 1 / 3, 1243529 Keep Fill, max order 50 (not shown on any page yet).</li>
+              <li>Prop 65 is on for every product.</li>
+            </ul>
+          </li>
+        </ul>
+      </article>
       <article class="changelog-entry" aria-labelledby="c_2026_12_03_19_12">
         <h2 id="c_2026_12_03_19_12"><time datetime="2026-12-03T19:12">2026-12-03_19:12</time></h2>
         <ul>

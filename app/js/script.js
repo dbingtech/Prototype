@@ -2235,9 +2235,15 @@
         const SCANNED_MSG_KEY = 'bdi_scanned_msg';   // a message for the next page (Item saved / Item deleted)
         const SCANNED_BY = 'Steve Rogers';           // sample name (Figma)
         const sampleBarcodes = {
-            '19370': { location: 'A-14', mfr: '1641 2RS', reorder: 'MIN_MAX', brand: 'EBC', description: '1641 2RS Ball Bearing',
+            '19370': { globalNo: '20014863', location: 'A-14', mfr: '1641 2RS', reorder: 'MIN_MAX', brand: 'EBC', description: '1641 2RS Ball Bearing',
                        part: 'EBC : 1641 2RS : 1641 2RS BALL BEARING ; 1" BORE 2" OD 9/16" WD SR 2 SEALS' }
         };
+        // A sample item by its barcode or its SAP Global No. (typed on the Barcode Scanner): { key: barcode, item } or null
+        function findSample(code) {
+            if (sampleBarcodes[code]) return { key: code, item: sampleBarcodes[code] };
+            const key = Object.keys(sampleBarcodes).find(function (k) { return sampleBarcodes[k].globalNo === code; });
+            return key ? { key: key, item: sampleBarcodes[key] } : null;
+        }
         // Until something is saved in this tab, the table shows one sample row so the page isn't empty
         const sampleScanned = [
             { barcode: '28105', location: 'B-03', qty: 2, scanned: '11/30/2026 14:22', scannedBy: SCANNED_BY, mfr: '6205-2RS',
@@ -2283,13 +2289,14 @@
                 if (qty <= 1) bsPill.querySelector('.plp-qty-minus').setAttribute('aria-label', 'Clear the item');
             };
             const showBsError = function (on) { bsError.hidden = !on; };
-            // Reorder Type and Part Info are disabled (gray) until a barcode is scanned. Once one is, the hint at the top
-            // ("Click the barcode icon...") goes away and "Enter Quantity" shows above the pill.
+            // Reorder Type and Part Info are never typed in: disabled (gray) until a barcode is scanned, then read only (the
+            // same gray) with the item's details, so they can still be reached and read. Once scanned, the hint at the top
+            // ("Click the barcode icon...") goes away and "Enter Quantity in Bin" shows above the pill.
             const bsDetails = [document.getElementById('bs_reorder'), document.getElementById('bs_part')];
             const bsHint = document.getElementById('bs_hint');
             const bsQtyLabel = document.getElementById('bs_qty_label');
             const setBsDetailsEnabled = function (on) {
-                bsDetails.forEach(function (el) { el.disabled = !on; });
+                bsDetails.forEach(function (el) { el.disabled = !on; el.readOnly = on; });
                 bsHint.hidden = on;
                 bsQtyLabel.hidden = !on;
             };
@@ -2319,28 +2326,77 @@
                 setBsQty(parseInt(typed, 10));
             });
 
+            // Or the SAP Global No., typed next to the icon: Enter (or leaving the field) looks it up. A sample item fills its
+            // details; any other number leaves them empty. It stands in for the barcode from then on.
+            const bsGlobal = document.getElementById('bs_global');
+            const applyBsGlobal = function () {
+                const typed = bsGlobal.value.trim();
+                if (!typed) return false;
+                const hit = findSample(typed);
+                bsBarcode.value = hit ? hit.key : typed;
+                setBsDetailsEnabled(true);
+                document.getElementById('bs_reorder').value = hit ? hit.item.reorder : '';
+                document.getElementById('bs_part').value = hit ? hit.item.part : '';
+                showBsError(false);
+                bsStatus.textContent = 'SAP Global No. ' + typed + (hit ? ' found' : ' entered') + '. Enter the quantity in the bin.';
+                return true;
+            };
+            bsGlobal.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();   // Enter looks the number up; it doesn't save
+                if (applyBsGlobal()) { bsQtyInput.focus(); bsQtyInput.select(); }
+            });
+            bsGlobal.addEventListener('change', applyBsGlobal);
+
             // Back from the mock camera (barcode_camera.html returns here with ?scan=<code>): the scanned item's details (sample
             // data), the quantity at 1, ready to change. The query string is then dropped, so a reload starts empty.
             const scanned = new URLSearchParams(window.location.search).get('scan');
             if (scanned && /^[0-9A-Za-z-]{1,40}$/.test(scanned)) {
                 const item = sampleBarcodes[scanned] || { reorder: '', part: '' };
                 bsBarcode.value = scanned;
+                bsGlobal.value = item.globalNo || '';
                 setBsDetailsEnabled(true);
                 document.getElementById('bs_reorder').value = item.reorder;
                 document.getElementById('bs_part').value = item.part;
                 setBsQty(1);
-                bsStatus.textContent = 'Barcode ' + scanned + ' scanned. Enter the quantity.';
+                bsStatus.textContent = 'Barcode ' + scanned + ' scanned. Enter the quantity in the bin.';
                 bsQtyInput.focus();
                 bsQtyInput.select();
                 history.replaceState(null, '', window.location.pathname);
             }
 
+            // Prototype only: from the Action Center's "+" (?net=off), a lost connection first (4 seconds), then
+            // "Downloading Catalog" (3 seconds), then the form. The query string is dropped, so a reload starts at the form.
+            const bsWait = document.getElementById('bs_wait');
+            if (!scanned && new URLSearchParams(window.location.search).get('net') === 'off') {
+                const bsOffline = document.getElementById('bs_offline');
+                const bsLoading = document.getElementById('bs_loading');
+                bsHint.hidden = true;
+                bsForm.hidden = true;
+                bsWait.hidden = false;
+                bsStatus.textContent = 'No connection. Connect to a network to download the catalog.';
+                history.replaceState(null, '', window.location.pathname);
+                setTimeout(function () {
+                    bsOffline.hidden = true;
+                    bsLoading.hidden = false;
+                    bsStatus.textContent = 'Downloading catalog';
+                }, 4000);
+                setTimeout(function () {
+                    bsWait.hidden = true;
+                    bsHint.hidden = false;
+                    bsForm.hidden = false;
+                    bsStatus.textContent = 'Catalog downloaded. ' + bsHint.textContent;
+                }, 7000);
+            }
+
             bsForm.addEventListener('submit', function (e) {
                 e.preventDefault();
+                if (!bsBarcode.value.trim()) applyBsGlobal();   // typed, then Save straight away
                 if (!bsBarcode.value.trim()) { showBsError(true); bsScanLink.focus(); return; }
                 const code = bsBarcode.value.trim();
                 const qty = parseInt(bsPill.dataset.qty, 10) || 1;
-                const known = sampleBarcodes[code] || {};
+                const found = findSample(code);
+                const known = found ? found.item : {};
                 const reorder = document.getElementById('bs_reorder').value.trim();
                 const part = document.getElementById('bs_part').value.trim();
                 const list = readScanned();

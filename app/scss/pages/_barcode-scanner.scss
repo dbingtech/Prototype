@@ -60,6 +60,12 @@
 .bs-input:disabled + .bs-float {
     background-color: colors.$lightgray01;
 }
+// After a scan: read only, the same gray, with the item's details
+.bs-input[readonly],
+.bs-input[readonly] + .bs-float {
+    background-color: colors.$lightgray01;
+    resize: none;
+}
 // The field and its name on the top border (.bs-float)
 .bs-control {
     position: relative;
@@ -80,10 +86,16 @@
 .bs-input:not(:placeholder-shown) + .bs-float {
     display: block;
 }
-// The barcode reader icon (to the mock camera), at the left under the hint
+// The barcode reader icon (to the mock camera), at the left under the hint, then the SAP Global No. field (Figma "scan or input": 16px from the icon)
 .bs-field--scan {
     display: flex;
     align-items: center;
+    gap: 8px;
+    padding-right: 8px;
+}
+.bs-control--global {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 // 56px icon with 8px around it (72px in all); the icon itself lines up with the text
 .bs-icon-link {
@@ -120,7 +132,7 @@
 .bs-error[hidden] {
     display: none;
 }
-// "Enter Quantity", just above the pill (8px), once an item is scanned
+// "Enter Quantity in Bin", just above the pill (8px), once an item is scanned
 .bs-form .bs-qty-label {
     margin: 0 0 -12px;
     font-size: 16px;
@@ -131,6 +143,76 @@
 .bs-qty .plp-qty {
     width: 190px;
     max-width: 100%;
+}
+.bs-form[hidden],
+.bs-hint[hidden] {
+    display: none;
+}
+// Prototype only: opened from the Action Center's "+", first "no connection" (Figma "loading page | no connection")
+// for 4 seconds, then "Downloading Catalog" (Figma "loading page"), then the form (script.js). 24px under the title.
+.bs-wait {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 14px;
+}
+.bs-wait[hidden],
+.bs-status[hidden] {
+    display: none;
+}
+// Icon and message, centered
+.bs-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 8px 0;
+    @include sm { gap: 16px; }
+    @include xsm { gap: 16px; }
+}
+// XSM: the icon over the message
+.bs-status--offline {
+    @include xsm { flex-direction: column; text-align: center; }
+}
+.bs-status-icon {
+    flex-shrink: 0;
+    display: block;
+    width: 64px;
+    height: 64px;
+    @include sm { width: 48px; height: 48px; }
+    @include xsm { width: 48px; height: 48px; }
+}
+.orders .bs-status-text {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: normal;
+    color: colors.$text;
+}
+.orders .bs-status--offline .bs-status-text {
+    @include sm { font-size: 20px; line-height: 24px; }
+    @include xsm { font-size: 20px; line-height: 24px; }
+}
+// Figma "circle spinner": a gray track and a dark arc that turns once in a second, then rests a second (its motion keyframes)
+.bs-spinner {
+    position: relative;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+}
+.bs-spinner img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.bs-spinner-rotor {
+    animation: bs-spin 2s linear infinite;
+}
+// The yellow "+" at the right, as in the Figma (it opens the mock camera)
+.bs-wait .ac-cta {
+    position: static;
 }
 // Cancel (red) and Save and scan more, centered
 .bs-buttons {
@@ -144,4 +226,12 @@
 .bs-buttons--review {
     margin-top: -4px;
     padding-top: 0;
+}
+@keyframes bs-spin {
+  0% { transform: rotate(0deg); }
+  50% { transform: rotate(360deg); }
+  100% { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-spinner-rotor { animation-duration: 6s; }
 }

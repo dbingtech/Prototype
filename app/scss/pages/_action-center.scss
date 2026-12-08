@@ -172,30 +172,44 @@
 .ac-cta:hover img {
     transform: scale(1.06);
 }
-// "Replenish Bins": a box in H2 type (32px bold) to the left of the button, on hover or keyboard focus
+// "Open VMI Scanner": the button's label, a blue chip to its left with an arrow pointing at it. LG and up: it fades in and
+// slides toward the button on hover or keyboard focus. MD and smaller (touch, no hover): always shown, and tapping it opens the scanner too
 .ac-cta-tip {
     position: absolute;
     top: 50%;
     right: calc(100% + 12px);
-    transform: translateY(-50%);
-    padding: 8px 16px;
-    background-color: colors.$white;
-    border: 1px solid colors.$lightgray01;
-    border-radius: 8px;
-    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+    transform: translate(4px, -50%);
+    padding: 6px 12px;
+    background-color: colors.$bdiblue;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     font-family: "Inter", sans-serif;
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: colors.$bdiblue;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 20px;
+    color: colors.$white;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.15s ease, visibility 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    @include md { transform: translate(0, -50%); pointer-events: auto; opacity: 1; visibility: visible; }
+    @include sm { transform: translate(0, -50%); pointer-events: auto; opacity: 1; visibility: visible; }
+    @include xsm { transform: translate(0, -50%); pointer-events: auto; opacity: 1; visibility: visible; }
+}
+// The arrow, pointing right at the button
+.ac-cta-tip::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-left-color: colors.$bdiblue;
 }
 .ac-cta:hover .ac-cta-tip,
 .ac-cta:focus-visible .ac-cta-tip {
+    transform: translate(0, -50%);
     opacity: 1;
     visibility: visible;
 }
