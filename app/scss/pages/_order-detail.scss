@@ -86,10 +86,13 @@
     font-size: 18px;
     text-transform: uppercase;
 }
+// 42 x 42, the 32px email icon in the tertiary button
 .order-detail-email {
     grid-area: email;
     justify-self: end;
     align-self: center;
+    width: 42px;
+    padding: 4px;
 }
 
 .order-detail-shipping { grid-area: shipping; }

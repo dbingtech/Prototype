@@ -14045,6 +14045,8 @@ th[aria-sort=descending] .orders-sort-down {
   grid-area: email;
   justify-self: end;
   align-self: center;
+  width: 42px;
+  padding: 4px;
 }
 
 .order-detail-shipping {
