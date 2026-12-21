@@ -3,8 +3,8 @@
 @use '../globals/responsive' as *;
 
 // Quotes (quotes_B2B.html, quotes_B2C.html). Built on the Orders page (_orders.scss: .orders, search field,
-// table, accordion list, pagination); this adds the Request Quote row, the Add To Cart / Requote column, and the
-// LG sideways scroll.
+// table, accordion list, pagination); this adds the Request Quote row (B2B: with Filter and its pills), the Add To
+// Cart / checkbox / Requote column, and the LG sideways scroll.
 
 // MD and smaller (< 992px), as in _orders.scss
 @mixin -mobile {
@@ -15,7 +15,7 @@
 
 .quotes-field { width: 536px; }
 
-// Request Quote (above the table), right aligned
+// B2C: Request Quote (above the table), right aligned
 .quotes-actions {
     display: flex;
     justify-content: flex-end;
@@ -24,17 +24,75 @@
         @include -mobile { width: 344px; max-width: 100%; }
     }
 }
-// B2B: the Account and Branch drop-downs (.list-filters, _orders.scss) at the left of that row, each one of four
-// grid columns wide (Figma); MD and smaller: stacked and centered under the search, then Request Quote
-.quotes-actions--account {
-    justify-content: space-between;
-    gap: 24px;
+// B2B (Figma "quotes | b2b | branch drop-down"): the search, Request Quote, and Filter with its pills.
+// LG and larger: Filter and the pills under the search, Request Quote at the right of that row (also when the
+// prototype switches hide Filter). MD: Request Quote beside the search, Filter and the pills under them.
+// SM and XSM: search, Request Quote, then Filter and the pills (XSM: one pill per line).
+.quotes-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "search search"
+        "filter request";
+    align-items: center;
+    gap: 24px 16px;
 
-    @include -mobile {
-        flex-direction: column;
-        align-items: center;
+    .orders-search { grid-area: search; padding: 0; }   // lines up with Filter (Figma)
+
+    @include md {
+        grid-template-areas:
+            "search request"
+            "filter filter";
+        gap: 16px 24px;
+    }
+    @include sm {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "search" "request" "filter";
         gap: 16px;
     }
+    @include xsm {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "search" "request" "filter";
+        gap: 16px;
+    }
+}
+.quotes-request {
+    grid-area: request;
+    justify-self: end;
+
+    @include md  { align-self: end; }
+    @include sm  { justify-self: start; }
+    @include xsm { justify-self: start; }
+}
+// Filter (the Invoices filter, _invoices.scss) and the pills, 16px apart (Figma)
+.quotes-filter-row {
+    grid-area: filter;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+
+    &[hidden] { display: none; }  // the prototype switches, both off
+
+    @include xsm {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+.invoices-pills.quotes-pills {   // two classes: _invoices.scss comes later in the build
+    gap: 16px;
+
+    // Beside Filter on SM too (Invoices puts its pills on their own line there); XSM: one per line, under Filter
+    @include sm  { order: 0; flex-basis: auto; }
+    @include xsm { order: 0; flex-basis: auto; flex-direction: column; align-items: flex-start; }
+}
+// Figma "pill": 14px, medium label, regular value (the Invoices pill is 12px with a bold label)
+.invoices-pill.quotes-pill {
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+
+    b { font-weight: 500; }
 }
 // ----------------------------Table
 // LG: the columns don't fit, so the table keeps its width and the wrapper scrolls sideways

@@ -1641,8 +1641,9 @@
 
         // Quotes (quotes_B2B.html, quotes_B2C.html): built like Orders. The table (LG+) is the source; the
         // accordion list (MD and smaller) is built from it. Search filters both, BDI Quote and Exp Date sort both.
-        // Each open quote has its own Add To Cart (last column; in the list, under the details), gray "Added To Cart"
-        // while that quote is in the cart. Expired quotes show Requote instead (no request flow yet).
+        // B2C: each open quote has its own Add To Cart (last column; in the list, under the details), gray "Added To Cart"
+        // while that quote is in the cart. B2B: an empty 20x20 checkbox instead of Add To Cart (selecting does nothing
+        // yet; the table and list copies stay in step). Expired quotes show Requote on both (no request flow yet).
         const quotesTable = document.getElementById('quotes_table');
         if (quotesTable) {
             const quotesBody = quotesTable.tBodies[0];
@@ -1695,7 +1696,7 @@
                     dl.append(dRow);
                 });
                 body.append(dl);
-                if (actionCell) {
+                if (actionCell && actionCell.firstElementChild) {
                     const action = document.createElement('div');
                     action.className = 'quotes-item-action';
                     action.append(actionCell.firstElementChild.cloneNode(true));
@@ -1736,11 +1737,14 @@
                     if (!tr.hidden) tr.classList.toggle('is-alt', n++ % 2 === 0);
                 });
             }
-            // B2B: the Account drop-down narrows the rows to one account (column 4), on top of the search
-            const quotesAccount = document.getElementById('quotes_account');
-            function applyQuoteSearch() {
+            // B2B: the applied filters (the pills). Account narrows the rows to one account (column 4), on top of the
+            // search; Branch is visual only (no branch column). Starts with both pills, as in Figma: Account 0001013775
+            // (the sample account with the most quotes; Figma's 1001018965 isn't in the sample data) and Branch 1001.
+            const quoteFilterDefaults = { account: '0001013775', branch: '1001' };
+            const quoteFilters = Object.assign({}, quoteFilterDefaults);
+            function applyQuoteSearch(silent) {   // silent: on page load, no status message
                 const q = quotesSearch.value.trim().toLowerCase();
-                const account = quotesAccount ? quotesAccount.value : '';
+                const account = quoteFilters.account;
                 let shown = 0;
                 quoteRows.forEach(function (tr) {
                     const match = (!q || tr.textContent.toLowerCase().includes(q)) &&
@@ -1751,10 +1755,106 @@
                 });
                 restripeQuotes();
                 quotesEmpty.hidden = shown > 0;
-                quotesStatus.textContent = shown + (shown === 1 ? ' quote' : ' quotes') + ' shown';
+                if (silent !== true) quotesStatus.textContent = shown + (shown === 1 ? ' quote' : ' quotes') + ' shown';
             }
             quotesSearch.addEventListener('input', applyQuoteSearch);
-            if (quotesAccount) quotesAccount.addEventListener('change', applyQuoteSearch);
+
+            // B2B Filter (Figma "quotes | b2b | branch drop-down"), built like the Invoices filter: the panel opens
+            // with what's applied; Apply sets the pills, Clear Filters removes them; Escape or a click outside closes
+            // it without changes. Each pill removes its filter.
+            const quotesFilterRow = document.getElementById('quotes_filter_row');
+            if (quotesFilterRow) {
+                const qFilterBtn = document.getElementById('quotes_filter_btn');
+                const qFilterPanel = document.getElementById('quotes_filter_panel');
+                const qAccountSel = document.getElementById('quotes_account');
+                const qBranchSel = document.getElementById('quotes_branch');
+                const qAccountField = document.getElementById('quotes_account_field');
+                const qBranchField = document.getElementById('quotes_branch_field');
+                const qPillList = document.getElementById('quotes_pills');
+                const qOptionText = function (select, value) {
+                    const opt = Array.from(select.options).find(function (o) { return o.value === value; });
+                    return opt ? opt.textContent : value;
+                };
+                const renderQuotePills = function () {
+                    qPillList.innerHTML = '';
+                    const pills = [];
+                    if (quoteFilters.account) pills.push(['account', 'Account', quoteFilters.account]);
+                    if (quoteFilters.branch) pills.push(['branch', 'Branch', qOptionText(qBranchSel, quoteFilters.branch)]);
+                    pills.forEach(function (pill) {
+                        const li = document.createElement('li');
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'invoices-pill quotes-pill';
+                        btn.dataset.filter = pill[0];
+                        btn.setAttribute('aria-label', 'Remove filter ' + pill[1] + ' ' + pill[2]);
+                        btn.innerHTML = '<b></b><span></span><img src="images/icons/compare/close_16.svg" alt="" width="16" height="16">';
+                        btn.querySelector('b').textContent = pill[1];
+                        btn.querySelector('span').textContent = pill[2];
+                        li.append(btn);
+                        qPillList.append(li);
+                    });
+                };
+                const setQuoteFilters = function (next) {
+                    Object.assign(quoteFilters, next);
+                    renderQuotePills();
+                    applyQuoteSearch();
+                };
+                const openQuoteFilter = function (open) {
+                    qFilterPanel.hidden = !open;
+                    qFilterBtn.setAttribute('aria-expanded', String(open));
+                    if (open) {
+                        qAccountSel.value = quoteFilters.account;
+                        qBranchSel.value = quoteFilters.branch;
+                        const first = qFilterPanel.querySelector('.list-filter:not([hidden]) select');
+                        if (first) first.focus();
+                    }
+                };
+                qFilterBtn.addEventListener('click', function () { openQuoteFilter(qFilterPanel.hidden); });
+                document.getElementById('quotes_filter_apply').addEventListener('click', function () {
+                    setQuoteFilters({ account: qAccountField.hidden ? '' : qAccountSel.value, branch: qBranchField.hidden ? '' : qBranchSel.value });
+                    openQuoteFilter(false);
+                    qFilterBtn.focus();
+                });
+                document.getElementById('quotes_filter_clear').addEventListener('click', function () {
+                    setQuoteFilters({ account: '', branch: '' });
+                    openQuoteFilter(false);
+                    qFilterBtn.focus();
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && !qFilterPanel.hidden) { openQuoteFilter(false); qFilterBtn.focus(); }
+                });
+                document.addEventListener('click', function (e) {
+                    if (!qFilterPanel.hidden && !e.target.closest('#quotes_filter_row .invoices-filter')) openQuoteFilter(false);
+                });
+                qPillList.addEventListener('click', function (e) {
+                    const pill = e.target.closest('.quotes-pill');
+                    if (!pill) return;
+                    const li = pill.closest('li');
+                    const after = li.nextElementSibling || li.previousElementSibling;
+                    const afterKey = after && after.querySelector('.quotes-pill').dataset.filter;
+                    const next = {};
+                    next[pill.dataset.filter] = '';
+                    setQuoteFilters(next);
+                    const focusTo = afterKey && qPillList.querySelector('[data-filter="' + afterKey + '"]');
+                    (focusTo || qFilterBtn).focus();
+                });
+                // Prototype switches (proto:switches, below): a hidden field drops its filter and pill; shown again,
+                // it comes back with its starting value. Both hidden: no Filter or pills (Request Quote stays right).
+                const qWasHidden = { account: false, branch: false };
+                document.addEventListener('proto:switches', function () {
+                    const next = {};
+                    [['account', qAccountField], ['branch', qBranchField]].forEach(function (f) {
+                        if (f[1].hidden) next[f[0]] = '';
+                        else if (qWasHidden[f[0]]) next[f[0]] = quoteFilterDefaults[f[0]];
+                        qWasHidden[f[0]] = f[1].hidden;
+                    });
+                    quotesFilterRow.hidden = qAccountField.hidden && qBranchField.hidden;
+                    if (quotesFilterRow.hidden) openQuoteFilter(false);
+                    if (Object.keys(next).some(function (k) { return next[k] !== quoteFilters[k]; })) setQuoteFilters(next);
+                });
+                renderQuotePills();
+                applyQuoteSearch(true);   // the starting filters
+            }
 
             const quotesClear = document.getElementById('quotes_search_clear');
             quotesClear.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -1805,6 +1905,14 @@
             // Add To Cart (table and list): that quote goes in the cart, then the cart opens. Its buttons turn
             // gray "Added To Cart" while the quote is in the cart (also when the page opens with it already there).
             const quotesEl = document.getElementById('quotes');
+            // B2B checkboxes: checking one in the table also checks its copy in the list, and the other way round
+            quotesEl.addEventListener('change', function (e) {
+                const box = e.target.closest('.quotes-select input');
+                if (!box) return;
+                quotesEl.querySelectorAll('.quotes-select input[data-quote="' + box.dataset.quote + '"]').forEach(function (other) {
+                    other.checked = box.checked;
+                });
+            });
             if (quotesEl.querySelector('.quotes-add')) {
                 const rowForQuote = function (quoteNo) {
                     return quoteRows.find(function (tr) { return tr.cells[0].textContent.trim() === quoteNo; });
@@ -2913,8 +3021,9 @@
         // Prototype only (orders_B2B.html, quotes_B2B.html, invoices_B2B.html): the corner switches (.proto-toggle)
         // show or hide the Account and Branch fields, each on its own (data-proto-target = the field's id). A hidden
         // filtering field (data-filter) is emptied ("All"), so the list isn't narrowed by something you can't see. With
-        // both hidden, their row is hidden too and, on Quotes, Request Quote sits alone as on B2C. Remembered per
-        // browser (localStorage, by switch id).
+        // both hidden, their row is hidden too. On Quotes the fields are in the Filter panel: the quotes code drops a
+        // hidden field's pill, and with both hidden hides Filter and the pills. Remembered per browser (localStorage,
+        // by switch id).
         const protoBoxes = Array.from(document.querySelectorAll('.proto-toggle input[data-proto-target]'));
         if (protoBoxes.length) {
             const applyProtoSwitches = function () {
@@ -2932,9 +3041,9 @@
                 document.querySelectorAll('.list-filters').forEach(function (group) {
                     const anyShown = Array.from(group.children).some(function (child) { return !child.hidden; });
                     group.hidden = !anyShown;
-                    const actions = group.closest('.quotes-actions');
-                    if (actions) actions.classList.toggle('quotes-actions--account', anyShown);
                 });
+                // Pages with more to update (Quotes: the Filter row and its pills) listen for this
+                document.dispatchEvent(new CustomEvent('proto:switches'));
             };
             protoBoxes.forEach(function (box) {
                 try { box.checked = localStorage.getItem(box.id) !== '0'; } catch (e) { /* default: shown */ }

@@ -25,8 +25,8 @@
     <div id="main">
       <!-- Quotes (B2B). Sample data, not live SAP quotes. Uses the Orders page's search, table, list and pagination
            styles (_orders.scss) plus _quotes.scss. The table is the source; on MD and smaller script.js builds an
-           accordion list from it. Quote numbers open quotedetail_B2B.html?quote=<number> (expired rows add &status=expired). Figma Quotes (B2B): each open quote has its own Add To Cart (gray "Added To Cart" once that quote is in the cart);
-           expired ones show Requote. No checkboxes. -->
+           accordion list from it. Quote numbers open quotedetail_B2B.html?quote=<number> (expired rows add &status=expired). Figma Quotes (B2B): open quotes have an empty 20x20 checkbox in place of Add To Cart;
+           expired ones show Requote. Filter (Account, Branch) and its pills replace the drop-downs. -->
       <div class="orders quotes" id="quotes">
         <div class="wip-title-row">
           <h1 class="page-title">Quotes</h1>
@@ -34,49 +34,66 @@
           <p class="account-wip">WIP</p>
         </div>
 
-        <div class="orders-search">
-          <p class="orders-note">*Recent changes may take up to 15 minutes to appear on this page.</p>
-          <div class="orders-search-row">
-            <div class="orders-field quotes-field">
-              <label class="orders-field-label" for="quotes_search">Search Quotes</label>
-              <input type="search" id="quotes_search" class="orders-field-input" placeholder="BDI Quote, Customer Ref, BDI Part, or Customer Part" autocomplete="off">
-              <img class="orders-field-icon" src="images/icons/plp/spyglass_24.svg" alt="" width="24" height="24">
-              <button type="button" class="orders-field-clear" id="quotes_search_clear" aria-label="Clear search">
-                <img src="images/icons/plp/close_24.svg" alt="" width="24" height="24">
-              </button>
+        <!-- Figma "quotes | b2b | branch drop-down": the search, Request Quote, and Filter with its pills (_quotes.scss).
+             LG and larger: Filter and the pills under the search, Request Quote at the right of that row. MD: Request
+             Quote beside the search. SM and XSM: search, Request Quote, then Filter and the pills. -->
+        <div class="quotes-top">
+          <div class="orders-search">
+            <p class="orders-note">*Recent changes may take up to 15 minutes to appear on this page.</p>
+            <div class="orders-search-row">
+              <div class="orders-field quotes-field">
+                <label class="orders-field-label" for="quotes_search">Search Quotes</label>
+                <input type="search" id="quotes_search" class="orders-field-input" placeholder="BDI Quote, Customer Ref, BDI Part, or Customer Part" autocomplete="off">
+                <img class="orders-field-icon" src="images/icons/plp/spyglass_24.svg" alt="" width="24" height="24">
+                <button type="button" class="orders-field-clear" id="quotes_search_clear" aria-label="Clear search">
+                  <img src="images/icons/plp/close_24.svg" alt="" width="24" height="24">
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="quotes-actions quotes-actions--account">
-          <!-- Figma "quotes | b2b | account drop-down" and "branch drop-down" -->
-          <div class="list-filters">
-            <!-- Account: shows one account's quotes (script.js; with the search) -->
-            <div class="orders-field list-filter" id="quotes_account_field">
-              <label class="orders-field-label" for="quotes_account">Account</label>
-              <select id="quotes_account" class="list-filter-select" data-filter>
-                <option value="">All Accounts</option>
-                <option value="0001013775">0001013775</option>
-                <option value="0001013975">0001013975</option>
-                <option value="0001014558">0001014558</option>
-                <option value="0001024933">0001024933</option>
-                <option value="0001025026">0001025026</option>
-                <option value="0001073775">0001073775</option>
-              </select>
-              <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+          <!-- Filter and the applied filters (script.js). Uses the Invoices filter (_invoices.scss). The prototype's
+               Account and Branch switches show or hide each field and its pill; with both off, this row is hidden. -->
+          <div class="quotes-filter-row" id="quotes_filter_row">
+            <div class="invoices-filter">
+              <button type="button" class="invoices-filter-btn" id="quotes_filter_btn" aria-expanded="false" aria-controls="quotes_filter_panel">Filter <img src="images/icons/invoices/filter_20.svg" alt="" width="20" height="20"></button>
+              <!-- Apply sets the pills and the list; Clear Filters removes them both -->
+              <div class="invoices-filter-panel" id="quotes_filter_panel" role="dialog" aria-label="Filter quotes" hidden>
+                <!-- Account: shows one account's quotes (with the search) -->
+                <div class="orders-field list-filter" id="quotes_account_field">
+                  <label class="orders-field-label" for="quotes_account">Account</label>
+                  <select id="quotes_account" class="list-filter-select">
+                    <option value="">All Accounts</option>
+                    <option value="0001013775">0001013775</option>
+                    <option value="0001013975">0001013975</option>
+                    <option value="0001014558">0001014558</option>
+                    <option value="0001024933">0001024933</option>
+                    <option value="0001025026">0001025026</option>
+                    <option value="0001073775">0001073775</option>
+                  </select>
+                  <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+                </div>
+                <!-- Branch: visual only for now (the quotes have no branch column to filter on). Sample branch from Figma. -->
+                <div class="orders-field list-filter" id="quotes_branch_field">
+                  <label class="orders-field-label" for="quotes_branch">Branch</label>
+                  <select id="quotes_branch" class="list-filter-select">
+                    <option value="">All Branches</option>
+                    <option value="1001">1001 | Cleveland</option>
+                  </select>
+                  <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+                </div>
+                <div class="invoices-filter-actions">
+                  <button type="button" class="btn btn--primary btn--large" id="quotes_filter_apply">Apply</button>
+                  <button type="button" class="invoices-text-link" id="quotes_filter_clear">Clear Filters</button>
+                </div>
+              </div>
             </div>
-            <!-- Branch: visual only for now (the quotes have no branch column to filter on). Sample branch from Figma. -->
-            <div class="orders-field list-filter" id="quotes_branch_field">
-              <label class="orders-field-label" for="quotes_branch">Branch</label>
-              <select id="quotes_branch" class="list-filter-select">
-                <option value="1001" selected>1001 / Cleveland</option>
-                <option value="">All Branches</option>
-              </select>
-              <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
-            </div>
+            <!-- Each pill removes its filter. Starts with Account 0001013775 and Branch 1001 | Cleveland (Figma). -->
+            <ul class="invoices-pills quotes-pills" id="quotes_pills" aria-label="Applied filters"></ul>
           </div>
+
           <!-- No Request a Quote page yet (same link as the header's Request a Quote) -->
-          <a href="request_a_quote.html" class="btn btn--tertiary btn--medium">Request Quote</a>
+          <a href="request_a_quote.html" class="btn btn--tertiary btn--medium quotes-request">Request Quote</a>
         </div>
 
         <!-- LG: wider than the screen, so the table scrolls sideways -->
@@ -101,10 +118,10 @@
                 </th>
                 <th scope="col" class="orders-num">Quote Total</th>
                 <th scope="col" class="orders-col-center">Line Items</th>
-                <th scope="col" class="quotes-col-action"><span class="pdp-visually-hidden">Add to cart or requote</span></th>
+                <th scope="col" class="quotes-col-action"><span class="pdp-visually-hidden">Select or requote</span></th>
               </tr>
             </thead>
-            <!-- data-expired: past its expiration, so Requote instead of Add To Cart -->
+            <!-- Open quotes have a checkbox here (replaces Add To Cart; selecting does nothing yet); expired ones show Requote -->
             <tbody>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007492485">0007492485</a></td>
@@ -115,7 +132,7 @@
                 <td>12/09/2026</td>
                 <td class="orders-num">$6,066.25</td>
                 <td class="orders-col-center">2</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007492485" aria-label="Add quote 0007492485 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007492485" aria-label="Select quote 0007492485"></label></td>
               </tr>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007492486">0007492486</a></td>
@@ -126,7 +143,7 @@
                 <td>12/06/2026</td>
                 <td class="orders-num">$7,907.71</td>
                 <td class="orders-col-center">2</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007492486" aria-label="Add quote 0007492486 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007492486" aria-label="Select quote 0007492486"></label></td>
               </tr>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007485036">0007485036</a></td>
@@ -137,7 +154,7 @@
                 <td>12/02/2026</td>
                 <td class="orders-num">$20.40</td>
                 <td class="orders-col-center">1</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007485036" aria-label="Add quote 0007485036 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007485036" aria-label="Select quote 0007485036"></label></td>
               </tr>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007466541">0007466541</a></td>
@@ -148,7 +165,7 @@
                 <td>11/27/2026</td>
                 <td class="orders-num">$82.83</td>
                 <td class="orders-col-center">2</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007466541" aria-label="Add quote 0007466541 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007466541" aria-label="Select quote 0007466541"></label></td>
               </tr>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007460333">0007460333</a></td>
@@ -159,7 +176,7 @@
                 <td>11/27/2026</td>
                 <td class="orders-num">$3,627.98</td>
                 <td class="orders-col-center">2</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007460333" aria-label="Add quote 0007460333 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007460333" aria-label="Select quote 0007460333"></label></td>
               </tr>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007458460">0007458460</a></td>
@@ -170,7 +187,7 @@
                 <td>12/04/2026</td>
                 <td class="orders-num">$1,808.39</td>
                 <td class="orders-col-center">1</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007458460" aria-label="Add quote 0007458460 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007458460" aria-label="Select quote 0007458460"></label></td>
               </tr>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007455740">0007455740</a></td>
@@ -181,7 +198,7 @@
                 <td>11/18/2026</td>
                 <td class="orders-num">$164.52</td>
                 <td class="orders-col-center">4</td>
-                <td class="quotes-action-cell"><button type="button" class="btn btn--primary btn--xsmall quotes-add" data-quote="0007455740" aria-label="Add quote 0007455740 to cart">Add To Cart</button></td>
+                <td class="quotes-action-cell"><label class="plp-check plp-check--20 quotes-select"><input type="checkbox" data-quote="0007455740" aria-label="Select quote 0007455740"></label></td>
               </tr>
               <tr data-expired>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007454410&amp;status=expired">0007454410</a></td>
@@ -259,8 +276,9 @@
     <button type="button" class="back-to-top" id="back_to_top" aria-label="Back to top">
       <img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32">
     </button>
-    <!-- Prototype only, not part of the page: show or hide the Account and Branch drop-downs to compare the
-         versions (script.js; remembered in this browser) -->
+    <!-- Prototype only, not part of the page: show or hide the Account and Branch filters (in the Filter panel, and
+         their pills) to compare the versions. With both off, Filter and the pills are hidden and Request Quote stays
+         at the right (script.js; remembered in this browser) -->
     <div class="proto-toggles" role="group" aria-label="Prototype versions">
       <label class="proto-toggle"><input type="checkbox" id="proto_quotes_account" data-proto-target="quotes_account_field" checked><span>Account</span></label>
       <label class="proto-toggle"><input type="checkbox" id="proto_quotes_branch" data-proto-target="quotes_branch_field" checked><span>Branch</span></label>

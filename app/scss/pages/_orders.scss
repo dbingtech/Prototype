@@ -135,7 +135,7 @@ $-orders-tip-bg: #EAE2CD;  // tooltip (Figma "Tooltip")
 .orders-open-only {
     gap: 8px;
 }
-// B2B Account and Branch drop-downs (orders_B2B.html under the search; quotes_B2B.html beside Request Quote).
+// B2B Account and Branch drop-downs (orders_B2B.html under the search).
 // Each one of four grid columns wide (Quotes Figma); MD and smaller: stacked and centered.
 .list-filters {
     display: flex;
@@ -276,7 +276,7 @@ th[aria-sort="descending"] .orders-sort-down { filter: brightness(0) invert(1); 
     &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
 }
 
-// Status: tracking numbers under it on LG and in the list; XL and XXL show the status alone (Figma)
+// Status: tracking numbers under it, on orders that have them (centered on LG, left-aligned on XL and XXL as in Figma)
 .orders-status-cell { text-align: left; }
 .orders-tracking {
     display: flex;
@@ -284,8 +284,10 @@ th[aria-sort="descending"] .orders-sort-down { filter: brightness(0) invert(1); 
     align-items: center;
     gap: 2px;
 
-    @include xxl { display: none; }
-    @include xl  { display: none; }
+    @include xxl { align-items: flex-start; }
+    @include xl  { align-items: flex-start; }
+
+    .orders-link { color: colors.$hyperlinkblue; }   // tracking links are blue (Figma)
 }
 .orders-status { display: block; }
 @include lg {
