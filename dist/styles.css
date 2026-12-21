@@ -8217,6 +8217,224 @@ html:has(.buy-now-modal[open]) {
   font-style: italic;
 }
 
+.cust-no-modal {
+  width: 405px;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100vh - 32px);
+  padding: 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background-color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  color: black;
+}
+.cust-no-modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cust-no-modal::backdrop {
+  background-color: rgba(32, 72, 92, 0.6);
+}
+@media only screen and (min-width: 375px) and (max-width: 575px) {
+  .cust-no-modal {
+    width: calc(100vw - 8px);
+  }
+}
+@media only screen and (max-width: 374px) {
+  .cust-no-modal {
+    width: calc(100vw - 8px);
+  }
+}
+.cust-no-modal p, .cust-no-modal h2, .cust-no-modal dl, .cust-no-modal dd {
+  margin: 0;
+}
+.cust-no-modal h2 {
+  font: inherit;
+}
+
+html:has(.cust-no-modal[open]) {
+  overflow: hidden;
+}
+
+.cust-no-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.cust-no-header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 4px;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid #ACABAB;
+}
+
+.cust-no-modal .cust-no-title {
+  flex: 1;
+  font-size: 24px;
+  color: #20485c;
+}
+
+.cust-no-close {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.cust-no-close:focus-visible {
+  outline: 3px solid #20485c;
+  outline-offset: 2px;
+}
+
+.cust-no-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.cust-no-item-title {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  overflow: hidden;
+  align-self: flex-start;
+  max-width: 100%;
+  font-size: 20px;
+  font-weight: 600;
+  color: black;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cust-no-item-title:focus-visible {
+  outline: 3px solid #20485c;
+  outline-offset: 2px;
+}
+
+.cust-no-name {
+  text-transform: uppercase;
+}
+
+.cust-no-ids {
+  display: grid;
+  grid-template-columns: 96px auto 24px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.cust-no-ids dt {
+  grid-column: 1;
+  color: #464747;
+}
+.cust-no-ids dd {
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.cust-no-id-row {
+  display: contents;
+}
+
+.cust-no-id-row--cust dt {
+  align-self: start;
+}
+
+.cust-no-current {
+  grid-column: 2/-1;
+}
+.cust-no-current span {
+  white-space: nowrap;
+}
+
+.cust-no-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cust-no-step[hidden] {
+  display: none;
+}
+
+.cust-no-input {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  width: 344px;
+  max-width: 100%;
+  height: 44px;
+  padding: 4px 4px 4px 12px;
+  box-sizing: border-box;
+  background-color: #fff;
+  border: 1px solid #6a6a6a;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 16px;
+  color: black;
+}
+.cust-no-input::placeholder {
+  color: #6a6a6a;
+}
+.cust-no-input:focus-visible {
+  outline: 3px solid #20485c;
+  outline-offset: 2px;
+}
+
+.cust-no-message {
+  width: 100%;
+  font-weight: 500;
+  line-height: 24px;
+}
+.cust-no-message:focus {
+  outline: none;
+}
+
+.cust-no-new {
+  font-weight: 700;
+}
+
+.cust-no-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 16px;
+  box-sizing: border-box;
+}
+@media only screen and (min-width: 375px) and (max-width: 575px) {
+  .cust-no-buttons {
+    gap: 8px;
+    padding: 8px 0;
+  }
+}
+@media only screen and (max-width: 374px) {
+  .cust-no-buttons {
+    gap: 8px;
+    padding: 8px 0;
+  }
+}
+
+.cust-no-cancel {
+  width: 144px;
+}
+
+.cust-no-submit,
+.cust-no-save {
+  width: 192px;
+}
+
 .whatsapp-btn {
   outline: 2px solid transparent;
   outline-offset: 2px;

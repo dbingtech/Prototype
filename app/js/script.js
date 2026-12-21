@@ -4144,6 +4144,136 @@
             buyNowReady.then(modal => modal.showModal());
         });
 
+        // Add Your Part Number modal (cust-no-modal.html): the plus after the Cust No. on a plp_B2B.html card, or
+        // "Add Cust No" on the pdp_B2B.html card, opens it for that card's item, centered over a BDI Blue lightbox.
+        // Loaded the first time it's needed. Step 1: type the number, Submit (it can't be blank).
+        // Step 2: confirm. Save adds the number to the card's Cust No. list (prototype only; nothing is sent);
+        // Cancel, the X, Escape or a click on the lightbox closes it without adding.
+        let custNoReady;
+        let custNoCard = null;   // the card that opened the modal
+        let custNoValue = '';
+
+        // Item details and Cust No. numbers from a PLP or PDP card
+        function readCustNoItem(card) {
+            const text = function (sel) { const el = card.querySelector(sel); return el ? el.textContent.trim() : ''; };
+            const isPlp = card.classList.contains('plp-card');
+            const copies = card.querySelectorAll(isPlp ? '.plp-card-ids .plp-copy' : '.pdp-card-copy');
+            const custEls = isPlp ? card.querySelectorAll('.plp-card-cust-nos > span') :
+                card.querySelectorAll('.pdp-card-cust-values .pdp-card-id-value');
+            const titleEl = card.querySelector(isPlp ? '.plp-card-title' : '.pdp-card-title');
+            return {
+                brand: text(isPlp ? '.plp-card-brand' : '.pdp-card-brand'),
+                title: titleEl ? titleEl.textContent.trim() : '',
+                href: isPlp && titleEl ? titleEl.getAttribute('href') : location.pathname.split('/').pop() + location.search,
+                name: text(isPlp ? '.plp-card-name' : '.pdp-card-name'),
+                bdi: copies[0] ? copies[0].dataset.copy : '',
+                mfr: copies[1] ? copies[1].dataset.copy : '',
+                custNos: Array.from(custEls).map(el => el.textContent.trim().replace(/;$/, '')).filter(Boolean)
+            };
+        }
+
+        // Saved: the new number goes at the end of the card's list (the PLP plus stays after it)
+        function addCustNoToCard(card, value) {
+            const plpList = card.querySelector('.plp-card-cust-nos');
+            if (plpList) {
+                const last = plpList.querySelector('.plp-card-cust-last');
+                const lastText = last.firstChild;
+                const prev = document.createElement('span');
+                prev.textContent = lastText.textContent.trim() + ';';
+                plpList.insertBefore(prev, last);
+                plpList.insertBefore(document.createTextNode(' '), last);
+                lastText.textContent = value;
+                return;
+            }
+            const pdpList = card.querySelector('.pdp-card-cust-values');
+            if (pdpList) {
+                const values = pdpList.querySelectorAll('.pdp-card-id-value');
+                if (values.length) values[values.length - 1].textContent += ';';
+                const span = document.createElement('span');
+                span.className = 'pdp-card-id-value';
+                span.textContent = value;
+                pdpList.append(' ', span);
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            const opener = e.target.closest('.plp-card-cust-add, .pdp-card-cust-add');
+            const card = opener && opener.closest('.plp-card, .pdp-card');
+            if (!card) return;
+            custNoReady = custNoReady || fetch('cust-no-modal.html')
+                .then(response => response.text())
+                .then(data => {
+                    document.body.insertAdjacentHTML('beforeend', data);
+                    const modal = document.getElementById('cust_no_modal');
+                    const stepEnter = document.getElementById('cust_no_step_enter');
+                    const stepConfirm = document.getElementById('cust_no_step_confirm');
+                    const copyStatus = document.getElementById('cust_no_copy_status');
+
+                    modal.querySelector('.cust-no-close').addEventListener('click', function () { modal.close(); });
+                    document.getElementById('cust_no_cancel').addEventListener('click', function () { modal.close(); });
+                    // A click on the lightbox lands on the dialog itself; only close if it's outside the white box
+                    modal.addEventListener('click', function (e) {
+                        if (e.target === modal) {
+                            const r = modal.getBoundingClientRect();
+                            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
+                            return;
+                        }
+                        const copyBtn = e.target.closest('.plp-copy');
+                        if (copyBtn) {
+                            navigator.clipboard.writeText(copyBtn.dataset.copy)
+                                .then(() => { copyStatus.textContent = 'Copied ' + copyBtn.dataset.copy; showCopied(copyBtn); })
+                                .catch(() => copyStatus.textContent = 'Copy failed');
+                        }
+                    });
+                    // Submit -> confirm
+                    stepEnter.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        custNoValue = document.getElementById('cust_no_input').value.trim();
+                        if (!custNoValue) return;
+                        document.getElementById('cust_no_new').textContent = custNoValue;
+                        stepEnter.hidden = true;
+                        stepConfirm.hidden = false;
+                        document.getElementById('cust_no_message').focus();
+                    });
+                    document.getElementById('cust_no_save').addEventListener('click', function () {
+                        addCustNoToCard(custNoCard, custNoValue);
+                        modal.close();
+                        showPageMessage('Customer part number ' + custNoValue + ' has been added', false, true);
+                    });
+                    return modal;
+                });
+            custNoReady.then(modal => {
+                custNoCard = card;
+                const item = readCustNoItem(card);
+                document.getElementById('cust_no_brand').textContent = item.brand;
+                const title = document.getElementById('cust_no_item_title');
+                title.textContent = item.title;
+                title.setAttribute('href', item.href);
+                document.getElementById('cust_no_name').textContent = item.name;
+                document.getElementById('cust_no_bdi').textContent = item.bdi;
+                document.getElementById('cust_no_bdi_copy').dataset.copy = item.bdi;
+                document.getElementById('cust_no_mfr').textContent = item.mfr;
+                document.getElementById('cust_no_mfr_copy').dataset.copy = item.mfr;
+                // One span per number so the list wraps between numbers
+                const current = document.getElementById('cust_no_current');
+                current.replaceChildren();
+                item.custNos.forEach(function (custNo, i) {
+                    const span = document.createElement('span');
+                    span.textContent = custNo + (i < item.custNos.length - 1 ? ';' : '');
+                    if (i) current.append(' ');
+                    current.append(span);
+                });
+                if (!item.custNos.length) current.textContent = '—';
+                // Always starts at step 1 with an empty field
+                const input = document.getElementById('cust_no_input');
+                input.value = '';
+                document.getElementById('cust_no_step_enter').hidden = false;
+                document.getElementById('cust_no_step_confirm').hidden = true;
+                modal.showModal();
+                input.focus();
+            });
+        });
+
         // Availability modal (availability-modal.html): the info icon next to "Available" on a
         // PLP card, the PDP card (pdp.html) or a PDP Alternatives row opens the lead-time note under the icon.
         // Locate Sales Office shows the nearest offices. Closes on a click outside, Escape, or a second click on the icon.

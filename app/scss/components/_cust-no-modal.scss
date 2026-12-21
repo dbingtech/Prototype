@@ -1,0 +1,170 @@
+@use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
+@use '../globals/responsive' as *;
+
+// Add Your Part Number modal (cust-no-modal.html): native <dialog>, 405px, centered on the viewport over a
+// BDI Blue 60% lightbox. XSM: the screen width less 4px each side. Scrolls inside itself when taller than the screen.
+.cust-no-modal {
+    width: 405px;
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 32px);
+    padding: 12px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background-color: colors.$white;
+    border: none;
+    border-radius: 12px;
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    color: colors.$text;
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    &::backdrop { background-color: rgba(colors.$bdiblue, 0.6); }
+
+    @include xsm { width: calc(100vw - 8px); }
+
+    p, h2, dl, dd { margin: 0; }
+    h2 { font: inherit; }
+}
+// No page scrolling behind it
+html:has(.cust-no-modal[open]) { overflow: hidden; }
+
+.cust-no-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+// ----------------------------Title + close, card separator under it
+.cust-no-header {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 4px;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid colors.$medgray70;
+}
+.cust-no-modal .cust-no-title {
+    flex: 1;
+    font-size: 24px;
+    color: colors.$bdiblue;
+}
+.cust-no-close {
+    @include focus.focus-ring-base;
+    display: flex;
+    flex-shrink: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+
+// ----------------------------The item: brand, Global SAP Number, name
+.cust-no-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+}
+.cust-no-item-title {
+    @include focus.focus-ring-base;
+    overflow: hidden;
+    align-self: flex-start;
+    max-width: 100%;
+    font-size: 20px;
+    font-weight: 600;
+    color: colors.$text;
+    text-decoration: underline;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.cust-no-name { text-transform: uppercase; }
+
+// ----------------------------BDI No., Mfr Part No. (copy icons line up), Cust No.
+.cust-no-ids {
+    display: grid;
+    grid-template-columns: 96px auto 24px 1fr;
+    align-items: center;
+    gap: 8px;
+
+    // Each label starts a row
+    dt {
+        grid-column: 1;
+        color: colors.$medgray30;
+    }
+    dd {
+        font-weight: 600;
+        line-height: 20px;
+    }
+}
+.cust-no-id-row { display: contents; }
+// Existing numbers wrap between numbers, in the space right of the label (which stays on the first line)
+.cust-no-id-row--cust dt { align-self: start; }
+.cust-no-current {
+    grid-column: 2 / -1;
+
+    span { white-space: nowrap; }
+}
+
+// ----------------------------Step 1 (number + Submit), step 2 (confirm + Cancel / Save)
+.cust-no-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    &[hidden] { display: none; }
+}
+.cust-no-input {
+    @include focus.focus-ring-base;
+    width: 344px;
+    max-width: 100%;
+    height: 44px;
+    padding: 4px 4px 4px 12px;
+    box-sizing: border-box;
+    background-color: colors.$white;
+    border: 1px solid colors.$medgray;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 16px;
+    color: colors.$text;
+
+    &::placeholder { color: colors.$medgray; }
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+.cust-no-message {
+    width: 100%;
+    font-weight: 500;
+    line-height: 24px;
+
+    &:focus { outline: none; }
+}
+.cust-no-new { font-weight: 700; }
+.cust-no-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    padding: 8px 16px;
+    box-sizing: border-box;
+
+    @include xsm {
+        gap: 8px;
+        padding: 8px 0;
+    }
+}
+.cust-no-cancel { width: 144px; }
+.cust-no-submit,
+.cust-no-save { width: 192px; }

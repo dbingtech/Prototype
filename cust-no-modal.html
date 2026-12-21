@@ -1,0 +1,53 @@
+<!-- Add Your Part Number modal (Figma: plp | B2B | cust no modal 1 + 2). Opened from the plus after the Cust No.
+     on a plp_B2B.html card or "Add Cust No" on the pdp_B2B.html card (script.js), centered over a BDI Blue lightbox.
+     script.js fills in the item from the card that opened it.
+     Step 1: type the number, Submit. Step 2: confirm, Save adds it to the card (prototype only; nothing is sent). -->
+<dialog class="cust-no-modal" id="cust_no_modal" aria-labelledby="cust_no_title">
+  <div class="cust-no-header">
+    <h2 class="cust-no-title" id="cust_no_title">Add Your Part Number</h2>
+    <button type="button" class="cust-no-close" aria-label="Close"><img src="images/icons/modal/close_24.svg" alt="" width="24" height="24"></button>
+  </div>
+
+  <!-- The item -->
+  <div class="cust-no-item">
+    <p class="cust-no-brand" id="cust_no_brand">Worldwide Electric</p>
+    <a class="cust-no-item-title" id="cust_no_item_title" href="pdp_B2B.html">NATE1-18-56CB</a>
+    <p class="cust-no-name" id="cust_no_name">NATE1-18-56CB GENERAL PURPOSE AC MOTOR ; 208-230/460V 1800RPM 1HP 56C</p>
+  </div>
+  <dl class="cust-no-ids">
+    <div class="cust-no-id-row">
+      <dt>BDI No.</dt>
+      <dd id="cust_no_bdi">21525869</dd>
+      <dd><button type="button" class="plp-icon-btn plp-copy" id="cust_no_bdi_copy" data-copy="21525869" aria-label="Copy BDI number"><img src="images/icons/plp/copy_group.svg" alt="" width="17" height="21"></button></dd>
+    </div>
+    <div class="cust-no-id-row">
+      <dt>Mfr Part No.</dt>
+      <dd id="cust_no_mfr">NATE1-18-56CB</dd>
+      <dd><button type="button" class="plp-icon-btn plp-copy" id="cust_no_mfr_copy" data-copy="NATE1-18-56CB" aria-label="Copy manufacturer part number"><img src="images/icons/plp/copy_group.svg" alt="" width="17" height="21"></button></dd>
+    </div>
+    <div class="cust-no-id-row cust-no-id-row--cust">
+      <dt>Cust No.</dt>
+      <dd class="cust-no-current" id="cust_no_current"><span>9786866</span></dd>
+    </div>
+  </dl>
+  <p class="cust-no-sr" id="cust_no_copy_status" role="status"></p>
+
+  <!-- Step 1: enter the number -->
+  <form class="cust-no-step" id="cust_no_step_enter">
+    <label class="cust-no-sr" for="cust_no_input">Part Number</label>
+    <input type="text" class="cust-no-input" id="cust_no_input" name="cust_no" placeholder="Part Number" autocomplete="off" required pattern=".*\S.*" title="Enter your part number">
+    <div class="cust-no-buttons">
+      <button type="submit" class="btn btn--primary cust-no-submit" id="cust_no_submit">Submit</button>
+    </div>
+  </form>
+
+  <!-- Step 2: confirm -->
+  <div class="cust-no-step" id="cust_no_step_confirm" hidden>
+    <p class="cust-no-message" id="cust_no_message" tabindex="-1"><strong class="cust-no-new" id="cust_no_new">13850</strong> will be added as a customer part number for this item.</p>
+    <p class="cust-no-message">This means that all users at your company will see it in BDIExpress and can search using it, and it will be printed on invoices and packing slips.  Verify it is correct before clicking OK because changes or deletions can only be made offline.</p>
+    <div class="cust-no-buttons">
+      <button type="button" class="btn btn--cancel cust-no-cancel" id="cust_no_cancel">Cancel</button>
+      <button type="button" class="btn btn--primary cust-no-save" id="cust_no_save">Save</button>
+    </div>
+  </div>
+</dialog>
