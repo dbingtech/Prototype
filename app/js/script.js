@@ -3079,11 +3079,26 @@
         } // end if (quoteDetailEl)
 
         // Order Detail (order_detail_B2B.html, order_detail_B2C.html). ?order=<number> (an order on the Orders page) puts that number in the
-        // title. Add To Cart adds that item (1); Re-Order adds every item at its ordered quantity; both open the mini
-        // cart. Buy Now opens the Buy Now modal (any .plp-add-to-cart.btn--secondary). Favorites and copy as on the PLP.
+        // title. Order Again adds every item at its ordered quantity and price paid, then opens the mini cart. Email opens
+        // a new email about the order. The "All" heart adds (or removes) every item to favorites; each item's heart and
+        // copy work as on the PLP. Tracking numbers would open the carrier's site (not in the prototype).
         const orderDetailEl = document.getElementById('order_detail');
         if (orderDetailEl) {
             const orderStatus = document.getElementById('order_detail_status');
+            const orderFavAll = document.getElementById('order_fav_all');
+
+            // Prototype only: the corner switch shows the gray cards version (on) or the plain one (off) at MD and
+            // smaller. Remembered per browser (localStorage), off (plain) by default.
+            const orderCardsBox = document.getElementById('proto_order_cards');
+            if (orderCardsBox) {
+                try { orderCardsBox.checked = localStorage.getItem('proto_order_cards') === '1'; } catch (err) { /* default: off */ }
+                const applyOrderCards = function () {
+                    orderDetailEl.classList.toggle('order-detail--cards', orderCardsBox.checked);
+                    try { localStorage.setItem('proto_order_cards', orderCardsBox.checked ? '1' : '0'); } catch (err) { /* not saved */ }
+                };
+                orderCardsBox.addEventListener('change', applyOrderCards);
+                applyOrderCards();
+            }
             const orderNo = new URLSearchParams(window.location.search).get('order');
             if (orderNo && /^[0-9]{1,12}$/.test(orderNo)) {
                 document.getElementById('order_number').textContent = orderNo;
@@ -3100,20 +3115,51 @@
                     key: key,
                     sku: sku,
                     name: card.querySelector('.plp-card-title').textContent.trim(),
-                    price: card.querySelector('.plp-price-amount').textContent.replace(/[$]\s+(?=[0-9])/, '$').trim() + ' / each',
+                    price: '$' + Number(card.dataset.price).toFixed(2) + ' / each',
                     image: image.getAttribute('src'),
                     imageAlt: image.alt
                 }), null, true);
                 window.setMiniCartQty(key, before + qty);
             }
 
+            function setOrderFavorite(btn, on) {
+                btn.setAttribute('aria-pressed', String(on));
+                const item = btn.dataset.item;
+                btn.setAttribute('aria-label', on ? 'Remove ' + item + ' from favorites' : 'Add ' + item + ' to favorites');
+            }
+            // "All" shows as pressed once every item is a favorite
+            function syncOrderFavAll() {
+                if (!orderFavAll) return;
+                const hearts = orderDetailEl.querySelectorAll('.plp-card-favorite');
+                const all = hearts.length > 0 && Array.prototype.every.call(hearts, function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+                orderFavAll.setAttribute('aria-pressed', String(all));
+                orderFavAll.setAttribute('aria-label', all ? 'Remove all items from favorites' : 'Add all items to favorites');
+            }
+
             orderDetailEl.addEventListener('click', function (e) {
                 const favoriteBtn = e.target.closest('.plp-card-favorite');
                 if (favoriteBtn) {
-                    const on = favoriteBtn.getAttribute('aria-pressed') !== 'true';
-                    favoriteBtn.setAttribute('aria-pressed', String(on));
-                    const item = favoriteBtn.dataset.item;
-                    favoriteBtn.setAttribute('aria-label', on ? 'Remove ' + item + ' from favorites' : 'Add ' + item + ' to favorites');
+                    setOrderFavorite(favoriteBtn, favoriteBtn.getAttribute('aria-pressed') !== 'true');
+                    syncOrderFavAll();
+                    return;
+                }
+                if (e.target.closest('#order_fav_all')) {
+                    const on = orderFavAll.getAttribute('aria-pressed') !== 'true';
+                    orderDetailEl.querySelectorAll('.plp-card-favorite').forEach(function (btn) { setOrderFavorite(btn, on); });
+                    syncOrderFavAll();
+                    orderStatus.textContent = on ? 'All items added to favorites' : 'All items removed from favorites';
+                    return;
+                }
+                if (e.target.closest('#order_email')) {
+                    const no = document.getElementById('order_number').textContent.trim();
+                    window.location.href = 'mailto:?subject=' + encodeURIComponent('BDI Order ' + no) +
+                        '&body=' + encodeURIComponent('Order ' + no + ': ' + window.location.href);
+                    return;
+                }
+                const trackingLink = e.target.closest('.order-item-tracking-link');
+                if (trackingLink) {
+                    e.preventDefault();
+                    orderStatus.textContent = 'Tracking ' + trackingLink.textContent.trim() + ' opens the carrier site (not in the prototype)';
                     return;
                 }
                 const copyBtn = e.target.closest('.plp-copy');
@@ -3124,16 +3170,11 @@
                         .catch(function () { orderStatus.textContent = 'Copy failed'; });
                     return;
                 }
-                const addBtn = e.target.closest('.order-item-add, #order_reorder');
-                if (addBtn) {
+                if (e.target.closest('#order_reorder')) {
                     e.stopPropagation();
-                    if (addBtn.id === 'order_reorder') {
-                        orderDetailEl.querySelectorAll('.order-item').forEach(function (card) {
-                            addOrderItemToCart(card, parseInt(card.dataset.qty, 10) || 1);
-                        });
-                    } else {
-                        addOrderItemToCart(addBtn.closest('.order-item'), 1);
-                    }
+                    orderDetailEl.querySelectorAll('.order-item').forEach(function (card) {
+                        addOrderItemToCart(card, parseInt(card.dataset.qty, 10) || 1);
+                    });
                     document.getElementById('cart').click();
                 }
             });

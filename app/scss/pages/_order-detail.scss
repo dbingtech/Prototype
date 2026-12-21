@@ -1,10 +1,12 @@
 @use '../globals/colors' as colors;
+@use '../globals/focus' as focus;
 @use '../globals/responsive' as *;
 
-// Order Detail (order_detail_B2B.html, order_detail_B2C.html), Figma "order details" (Single Pages - WIP). The item rows are PLP B2B
-// cards (_plp.scss) with two more columns: what was ordered (unit price, quantity, total) and the item status.
-// XXL/XL: image | details | ordered | status | today's price, one row. LG: the status moves under the details.
-// MD and smaller: the PLP stacked card.
+// Order Detail (order_detail_B2B.html, order_detail_B2C.html), Figma "order detail - WIP" (Single Pages - WIP).
+// Head: Status / Ordered On | Email, then Shipping | Billing | Order Summary, Order Comments under Shipping and Billing
+// (MD: the summary on its own row; SM/XSM: one column).
+// Items: image | details | what was ordered | status and tracking, one row, with an optional Comment under it (LG and up).
+// MD: stacked cards, two across; SM/XSM: one across. The item parts come from the PLP card (_plp.scss).
 
 // MD and smaller (< 992px)
 @mixin -mobile {
@@ -31,42 +33,65 @@
 
     @include -mobile { padding-top: 16px; gap: 16px; }
 }
+// Gray cards version: no bottom padding at MD and smaller, so the gray behind the item cards runs down to the footer
+.order-detail--cards {
+    @include -mobile { padding-bottom: 0; }
+}
 .order-detail-title { margin: 0; }
 
-// ----------------------------Status, Shipping | Billing | Order Summary
+// ----------------------------Head
 .order-detail-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
     grid-template-areas:
-        "status   .       ."
-        "shipping billing summary";
-    gap: 16px;
+        "meta     meta     email"
+        "shipping billing  summary"
+        "comments comments summary";
+    gap: 12px 16px;
     align-items: start;
 
     @include md {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-areas:
-            "status   status"
+            "meta     email"
             "shipping billing"
+            "comments comments"
             "summary  summary";
     }
     @include -stacked {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "status" "shipping" "billing" "summary";
+        grid-template-areas: "meta" "email" "shipping" "billing" "comments" "summary";
     }
 }
-.order-detail-status {
-    grid-area: status;
+.order-detail-meta {
+    grid-area: meta;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.order-detail-status,
+.order-detail-date {
     display: flex;
     align-items: baseline;
+    flex-wrap: wrap;
     gap: 8px;
-    font-size: 18px;
-    font-weight: 700;
-}
-.order-detail-status-label {
     font-size: 16px;
+    font-weight: 600;
+}
+.order-detail-label {
+    font-weight: 700;
     color: colors.$medgray;
 }
+.order-detail-status-value {
+    font-size: 18px;
+    text-transform: uppercase;
+}
+.order-detail-email {
+    grid-area: email;
+    justify-self: end;
+    align-self: center;
+}
+
 .order-detail-shipping { grid-area: shipping; }
 .order-detail-billing  { grid-area: billing; }
 .order-detail-shipping,
@@ -86,9 +111,9 @@
 .order-detail-address {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
     font-size: 16px;
-    line-height: 22px;
+    line-height: 20px;
 }
 // Label | value; labels 88px (shipping) or 168px (billing)
 .order-detail-pairs {
@@ -106,12 +131,12 @@
     dt {
         flex-shrink: 0;
         width: 88px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 20px;
     }
     dd {
         margin: 0;
-        line-height: 22px;
+        line-height: 20px;
         overflow-wrap: anywhere;
     }
 }
@@ -120,56 +145,146 @@
 
     @include xsm { width: 152px; }
 }
+// PAYMENT OPTION: a larger, gray, uppercase label, a little apart from the rows above
+.order-detail-pairs .order-detail-payment {
+    padding-top: 8px;
 
+    dt {
+        font-size: 18px;
+        font-weight: 600;
+        color: colors.$medgray40;
+        text-transform: uppercase;
+    }
+}
+
+// Order Comments: gray label, then the note. LG and up: lined up with the bottom of the Order Summary
+.order-detail-comments {
+    grid-area: comments;
+    align-self: end;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding-top: 16px;
+    font-size: 16px;
+    line-height: 20px;
+
+    dt {
+        flex-shrink: 0;
+        font-weight: 600;
+        color: colors.$medgray;
+    }
+    dd {
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @include -mobile { padding-top: 0; }
+}
+
+// ----------------------------Order Summary: bordered box, BDI Blue title bar
 .order-summary {
     grid-area: summary;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    width: 272px;
+    width: 304px;
     box-sizing: border-box;
-    padding: 12px 8px 0;
+    border: 1px solid colors.$lightgray01;
+    background-color: colors.$white;
 
-    @include md { justify-self: end; }
-    @include -stacked { width: 100%; }
+    @include -mobile { width: 100%; }
 }
 .order-summary-title {
-    align-self: stretch;
     margin: 0;
-    padding: 8px 0;
+    padding: 8px;
     background-color: colors.$bdiblue;
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 600;
     color: colors.$white;
     text-align: center;
+}
+.order-summary-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px;
+
+    // MD: totals | Order Again side by side
+    @include md {
+        flex-direction: row;
+        align-items: center;
+        gap: 24px;
+    }
 }
 .order-summary-totals {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    align-self: stretch;
-    margin: 5px 0 8px;  // 21px under the title bar (Figma), 8px above Re-Order's 16px gap
-    padding: 0 8px;
+    margin: 0;
+    padding: 0 8px 8px;
     font-size: 16px;
 
     > div {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 16px;
         min-height: 24px;
     }
-    dt { font-weight: 700; }
+    dt {
+        font-weight: 500;
+        color: colors.$medgray30;
+    }
     dd { margin: 0; white-space: nowrap; }
-}
-.order-summary-total dd { font-weight: 700; }
-.order-summary .btn { max-width: 100%; }
 
-// ----------------------------Item Count, between two light rules
-.order-detail-count {
-    margin: 0;
-    padding: 4px 8px;
+    @include md { flex: 1 1 0; min-width: 0; }
+}
+.order-summary-subtotal dt {
+    font-weight: 600;
+    color: colors.$text;
+}
+// TOTAL, under a light rule
+.order-summary-total {
+    padding-top: 12px;
     border-top: 1px solid colors.$lightgray02;
+    font-size: 18px;
+    font-weight: 600;
+
+    dt {
+        font-weight: 600;
+        color: colors.$text;
+        text-transform: uppercase;
+    }
+}
+.order-summary-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    .btn { max-width: 100%; }
+
+    @include md { flex: 1 1 0; min-width: 0; }
+}
+.order-summary-note {
+    font-size: 12px;
+    color: colors.$medgray40;
+    text-align: center;
+}
+
+// ----------------------------Item Count (over a light rule), then the "All" favorites button
+.order-detail-items-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+
+    @include -mobile { gap: 16px; }
+}
+.order-detail-count {
+    align-self: stretch;
+    margin: 0;
+    padding: 8px;
     border-bottom: 1px solid colors.$lightgray02;
     font-size: 20px;
     font-weight: 600;
@@ -177,140 +292,244 @@
 
     span { margin-left: 16px; }
 }
+// Outline heart + "All"; filled once every item is a favorite (aria-pressed, script.js)
+.order-fav-all {
+    gap: 12px;
+
+    .plp-fav-icon--on { display: none; }
+    &[aria-pressed="true"] {
+        .plp-fav-icon--off { display: none; }
+        .plp-fav-icon--on  { display: block; }
+    }
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
 
 // ----------------------------Item rows
+// MD and smaller, two versions (the prototype switch, #proto_order_cards, script.js):
+// - plain: cards on white, a light rule under each (SM/XSM)
+// - gray cards (.order-detail--cards): white cards with 16px corners on gray_100, which fills the page width from the
+//   cards down to the footer. The box-shadow paints the gray past #main's sides; clip-path keeps it from spilling
+//   above or below.
 .order-items {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-}
-.plp-card.order-item {
-    column-gap: 24px;
-    padding: 8px;
 
-    @include xxl { grid-template-columns: 185px minmax(0, 1fr) 1px max-content 1px max-content 1px 256px; }
-    @include xl  { grid-template-columns: 185px minmax(0, 1fr) 1px max-content 1px max-content 1px 192px; }
-    @include lg  {
-        grid-template-columns: 185px minmax(0, 1fr) 1px max-content 1px 256px;
-        row-gap: 8px;
+    // MD: two across
+    @include md {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 24px;
     }
 }
-// Outside #plp, so the card's paragraphs need their margins reset; ID values semibold (Figma)
+.order-detail--cards .order-items {
+    @include -mobile {
+        gap: 16px;
+        padding: 16px 0 32px;
+        background-color: colors.$lightgray03;
+        box-shadow: 0 0 0 100vmax colors.$lightgray03;
+        clip-path: inset(0 -100vmax);
+    }
+    @include md {
+        align-items: start;
+        padding-top: 24px;
+    }
+}
+// Fixed widths for the two order columns, so they line up from row to row
+.order-item {
+    display: grid;
+    grid-template-columns: 152px minmax(0, 1fr) 320px 232px;
+    gap: 16px;
+    padding: 16px 8px;
+    border-bottom: 1px solid colors.$lightgray02;
+
+    @include lg { grid-template-columns: 152px minmax(0, 1fr) 292px 208px; }
+
+    // MD and smaller: image, details, then the order lines stacked
+    @include -mobile {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 16px;
+        padding: 16px 8px 24px;
+    }
+    // MD: no rule between the two cards of a row
+    @include md { border-bottom: none; }
+}
+.order-detail--cards .order-item {
+    @include -mobile {
+        padding: 16px;
+        border-bottom: none;
+        border-radius: 16px;
+        background-color: colors.$white;
+    }
+}
 .order-item p { margin: 0; }
-// LG: the item name (under the title) stops at two lines, the second ending in "..."
-.order-item .plp-card-name {
-    @include lg {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        overflow: hidden;
-    }
+// Heart at the top right of the image column; IDs semibold (Figma)
+.order-item .plp-card-media { gap: 12px; }
+.order-item .plp-card-actions {
+    justify-content: flex-end;
+    height: 44px;
+    padding: 0;
 }
-// No Compare checkbox, so the heart keeps to the right
-.order-item .plp-card-actions { justify-content: flex-end; }
+.order-item .plp-card-details {
+    gap: 8px;
+    padding-top: 0;
+
+    @include -mobile { grid-column: 1; grid-row: auto; }
+}
+.order-item .plp-card-title {
+    font-size: 20px;
+    font-weight: 600;
+}
+// The item name stops at two lines, the second ending in "..."
+.order-item .plp-card-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
 .order-item .plp-card-ids dd:nth-of-type(1) {
     font-weight: 600;
     font-variation-settings: "wght" 600;
 }
+// LG: a long value (CP96SB100-160C) wraps after a hyphen instead of running under its copy button
+.order-item .plp-card-ids--grid {
+    @include lg { grid-template-columns: 96px minmax(0, max-content) 24px minmax(0, 1fr); }
+}
+// "Available to Order" + the 16px orange info icon, with a 32px halo (it stays inside the card)
+.order-item .plp-stock-label {
+    font-size: 14px;
+    white-space: nowrap;
+}
+.order-item .plp-stock-icon {
+    width: 32px;
+    height: 32px;
+    margin: -8px;
+}
+.order-item .plp-card-attention { margin: 0; }
 
-// What was ordered: "$ 8.82 / each", "Quantity: 23", "Total: $ 202.86", spread over the row's height
+// What was ordered: label | value, then Promise Date and Shipping Preference a little further down. LG and up: a
+// column of its own, after a gray rule, centered on the row's height
 .order-item-line {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 118px;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    align-content: center;
+    gap: 8px;
     margin: 0;
+    padding: 4px 0 4px 16px;
+    border-left: 1px solid colors.$medgray70;
     font-size: 16px;
     white-space: nowrap;
 
-    > div {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-    }
-    dt { font-weight: 700; }
-    dd { margin: 0; }
-
-    @include -mobile {
-        align-items: center;
-        min-height: 0;
-    }
-}
-.order-item-unit-amount { font-weight: 800; }
-.order-item-unit-uom {
-    font-size: 14px;
-    font-style: italic;
-    font-weight: 300;
-}
-.order-item-total {
-    dt { font-weight: 400; }
+    > div { display: contents; }
+    dt { color: colors.$medgray30; }
     dd {
+        margin: 0;
         font-weight: 600;
-        font-variation-settings: "wght" 600;
+    }
+    .order-item-line-gap > * { margin-top: 26px; }
+
+    // LG: a long value (Customer Pickup) wraps in the narrower column
+    @include lg {
+        grid-template-columns: max-content minmax(0, 1fr);
+
+        dd { white-space: normal; }
+    }
+    // MD and smaller: a 160px label column, under a gray rule
+    @include -mobile {
+        grid-column: 1;
+        grid-row: auto;
+        grid-template-columns: 160px minmax(0, 1fr);
+        padding: 16px 0 0;
+        border-left: none;
+        border-top: 1px solid colors.$medgray70;
+        white-space: normal;
+
+        .order-item-line-gap > * { margin-top: 18px; }
     }
 }
-.order-item-total-sign {
-    font-size: 14px;
-    font-weight: 700;
-}
 
-// Item status: label over value (XXL/XL); one line each, side by side under the details (LG); one line each,
-// stacked (MD and smaller)
-.order-item-status {
+// Status ("200 of 200 Shipped") and tracking numbers. LG and up: a column after a gray rule, top aligned
+.order-item-shipment {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: stretch;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 10px;
     margin: 0;
+    padding: 4px 0 4px 16px;
+    border-left: 1px solid colors.$medgray70;
     font-size: 16px;
 
     > div {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding-left: 8px;
+        gap: 10px;
     }
-    dt { font-weight: 700; line-height: 20px; }
+    dt { color: colors.$medgray40; }
     dd { margin: 0; }
 
-    @include lg {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 4px 16px;
-
-        > div { flex-direction: row; gap: 4px; padding-left: 0; }
-    }
+    // MD and smaller: label | value like the lines above; the tracking numbers on their own lines, right aligned
     @include -mobile {
-        gap: 8px;
+        grid-column: 1;
+        grid-row: auto;
+        min-width: 0;
+        padding: 16px 0 0;
+        border-left: none;
+        border-top: 1px solid colors.$medgray70;
 
-        > div { flex-direction: row; flex-wrap: wrap; gap: 4px; padding-left: 0; }
+        > div {
+            display: grid;
+            grid-template-columns: 160px minmax(0, 1fr);
+            gap: 8px;
+        }
+        .order-item-tracking dd { grid-column: 1 / -1; justify-self: end; }
     }
 }
-
-// Column placement on one row: image 1, details 2, divider 3 (the card's ::after), ordered 4, divider 5,
-// status 6, divider 7, today's price 8. LG: ordered 4, divider 5, price 6; the status under the details.
-.order-item-divider {
-    align-self: stretch;
-    width: 1px;
-    background-color: colors.$medgray70;
-    grid-row: 1;
-
-    @include -mobile { display: none; }
+.order-item-shipped {
+    max-width: 208px;
+    font-weight: 600;
 }
-@mixin -order-row {
-    .order-item-line { grid-column: 4; grid-row: 1; }
-    .order-item-divider--2 { grid-column: 5; }
-    .order-item-status { grid-column: 6; grid-row: 1; }
-    .order-item-divider--3 { grid-column: 7; }
-    .order-item .plp-card-buy { grid-column: 8; grid-row: 1; }
+.order-item-tracking dt { color: colors.$medgray30; }
+.order-item-tracking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
-@include xxl { @include -order-row; }
-@include xl  { @include -order-row; }
-@include lg {
-    .order-item-line { grid-column: 4; grid-row: 1; }
-    .order-item-divider--2 { grid-column: 5; }
-    .order-item-divider--3 { display: none; }
-    .order-item .plp-card-buy { grid-column: 6; grid-row: 1; }
-    .order-item-status { grid-column: 2 / -1; grid-row: 2; }
+.order-item-tracking-link {
+    @include focus.focus-ring-base;
+    border-radius: 2px;
+    color: colors.$hyperlinkblue;
+    text-decoration: underline;
+    white-space: nowrap;
+
+    &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
+}
+
+// Comment: under the details and order columns (LG and up); label over text (MD and smaller)
+.order-item-comment {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    display: flex;
+    gap: 8px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+
+    @include -mobile {
+        grid-column: 1;
+        grid-row: auto;
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+.order-item-comment-label {
+    flex-shrink: 0;
+    color: colors.$medgray;
 }
