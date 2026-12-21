@@ -789,8 +789,8 @@
 
         // Status next to the brand: "Available" + info icon (opens the availability modal) or B2B's green "In Stock"
         const statusMarkup = {
-            available: '<span class="pdp-card-status"><button type="button" class="pdp-card-info-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="availability_modal" aria-label="Available: lead time and sales offices"><span class="pdp-card-status-label">Available</span><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="currentColor"/><circle cx="12.1" cy="7.1" r="1.6" fill="#fff"/><path fill="#fff" d="M9.1 9.6H13.4V15.1H15.1V17H8.9V15.1H10.9V11.3H9.1Z"/></svg></button></span>',
-            inStock: '<a class="pdp-card-stock">In Stock <img src="images/icons/plp/checkmark_20.svg" alt="" width="20" height="20"></a>'
+            available: '<span class="pdp-card-status"><button type="button" class="pdp-card-info-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="availability_modal" aria-label="Available to Order: lead time and sales offices"><span class="pdp-card-status-label">Available to Order</span><img src="images/icons/plp/info_orange_16.svg" alt="" width="16" height="16"></button></span>',
+            inStock: '<a class="pdp-card-stock">In Stock <img src="images/icons/plp/checkmark_filled_16.svg" alt="" width="16" height="16"></a>'
         };
         function formatPrice(amount, spaced) {
             return (spaced ? '$ ' : '$') + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -3309,11 +3309,11 @@
                 const url = item.url || '#';
                 let stock = '';
                 if (/in stock/i.test(item.stock)) {
-                    stock = '<span class="plp-card-stock plp-card-stock--in">In Stock <img src="images/icons/plp/checkmark_20.svg" alt="" width="20" height="20"></span>';
+                    stock = '<span class="plp-card-stock plp-card-stock--in">In Stock <img src="images/icons/plp/checkmark_filled_16.svg" alt="" width="16" height="16"></span>';
                 } else if (/available/i.test(item.stock)) {
                     // Opens the availability modal, as on the PLP (script.js)
-                    stock = '<span class="plp-card-stock"><button type="button" class="plp-stock-info-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="availability_modal" aria-label="Available: lead time and sales offices">' +
-                        '<span class="plp-stock-label">Available</span><span class="plp-stock-icon"><img class="plp-card-attention" src="images/icons/plp/info_24.svg" alt="" width="20" height="20"></span></button></span>';
+                    stock = '<span class="plp-card-stock"><button type="button" class="plp-stock-info-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="availability_modal" aria-label="Available to Order: lead time and sales offices">' +
+                        '<span class="plp-stock-label">Available to Order</span><span class="plp-stock-icon"><img class="plp-card-attention" src="images/icons/plp/info_orange_16.svg" alt="" width="16" height="16"></span></button></span>';
                 } else if (item.stock) {
                     stock = '<span class="plp-card-stock">' + esc(item.stock) + '</span>';
                 }
@@ -3829,6 +3829,20 @@
                 plpCardsEl.innerHTML = cards.join('<hr class="plp-divider">');
             });
         } // end if (plpCardsEl)
+
+        // Prototype only (plp_B2B.html): the FSI switch shows the number in stock in place of the "In Stock"
+        // checkmark (#plp.plp--fsi, _plp.scss). Off by default; the choice is remembered
+        const plpFsiBox = document.getElementById('proto_plp_fsi');
+        const plpFsiEl = document.getElementById('plp');
+        if (plpFsiBox && plpFsiEl) {
+            try { plpFsiBox.checked = localStorage.getItem('proto_plp_fsi') === '1'; } catch (err) { /* default: off */ }
+            const applyPlpFsi = function () {
+                plpFsiEl.classList.toggle('plp--fsi', plpFsiBox.checked);
+                try { localStorage.setItem('proto_plp_fsi', plpFsiBox.checked ? '1' : '0'); } catch (err) { /* not saved */ }
+            };
+            plpFsiBox.addEventListener('change', applyPlpFsi);
+            applyPlpFsi();
+        }
 
         // Guest heart (plp-card.html, pdpcard.html): the "Register for an account" link shows on hover or focus, and on a
         // click/tap (touch has no hover). After a click it disappears 4 seconds later with no fade, even if the

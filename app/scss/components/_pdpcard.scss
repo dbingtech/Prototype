@@ -179,8 +179,8 @@
     gap: 8px;
     font-size: 16px;
 }
-// "Available" + info icon: one button that opens the availability modal (script.js).
-// Hover underlines "Available"; the icon keeps the shared icon button's gray hover.
+// "Available to Order" + the 16px orange info icon: one button that opens the availability modal (script.js).
+// Hover underlines the label; the icon keeps the shared icon button's gray hover.
 .pdp-card .pdp-card-info-btn {
     display: inline-flex;
     align-items: center;
@@ -194,13 +194,12 @@
     cursor: pointer;
     @include focus.focus-ring-base;
 
-    svg {
+    img {
         padding: 2px;
         border-radius: 4px;
-        color: colors.$bdiblue;
     }
     &:hover .pdp-card-status-label { text-decoration: underline; }
-    &:hover svg { background-color: colors.$lightgray03; }
+    &:hover img { background-color: colors.$lightgray03; }
     &:focus-visible { @include focus.focus-ring(colors.$bdiblue); }
 }
 .pdp-card .pdp-card-title {

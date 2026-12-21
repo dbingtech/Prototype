@@ -5072,15 +5072,14 @@ nav ul {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-.pdp-card .pdp-card-info-btn svg {
+.pdp-card .pdp-card-info-btn img {
   padding: 2px;
   border-radius: 4px;
-  color: #20485c;
 }
 .pdp-card .pdp-card-info-btn:hover .pdp-card-status-label {
   text-decoration: underline;
 }
-.pdp-card .pdp-card-info-btn:hover svg {
+.pdp-card .pdp-card-info-btn:hover img {
   background-color: #F2f2f2;
 }
 .pdp-card .pdp-card-info-btn:focus-visible {
@@ -9269,7 +9268,7 @@ html:has(.buy-now-modal[open]) {
 }
 
 .plp-card-attention {
-  margin: 1px;
+  margin: 0;
 }
 
 .plp-stock-info-btn {
@@ -9300,13 +9299,18 @@ html:has(.buy-now-modal[open]) {
   outline-offset: 2px;
 }
 
+.plp-stock-label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .plp-stock-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: -11px;
+  margin: -14px;
   border-radius: 50%;
   transition: background-color 0.15s ease;
 }
@@ -9540,6 +9544,17 @@ html:has(.buy-now-modal[open]) {
   color: #007814;
 }
 
+.plp-card-stock-qty {
+  display: none;
+}
+
+.plp--fsi .plp-card-stock-check {
+  display: none;
+}
+.plp--fsi .plp-card-stock-qty {
+  display: inline;
+}
+
 .plp-card-ids--grid {
   display: grid;
   grid-template-columns: 96px max-content 24px minmax(0, 1fr);
@@ -9568,6 +9583,18 @@ html:has(.buy-now-modal[open]) {
 }
 .plp-card-cust-nos span {
   white-space: nowrap;
+}
+
+.plp-card-cust-last {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plp-card-cust-add {
+  width: 20px;
+  height: 20px;
+  border: 1px solid #20485c;
 }
 
 .plp-card-buy--b2b {
@@ -10940,15 +10967,14 @@ html:has(.buy-now-modal[open]) {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
-.pdp-alt-info-btn svg {
+.pdp-alt-info-btn img {
   padding: 2px;
   border-radius: 4px;
-  color: #20485c;
 }
 .pdp-alt-info-btn:hover .pdp-alt-avail-label {
   text-decoration: underline;
 }
-.pdp-alt-info-btn:hover svg {
+.pdp-alt-info-btn:hover img {
   background-color: #F2f2f2;
 }
 .pdp-alt-info-btn:focus-visible {

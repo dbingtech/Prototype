@@ -183,11 +183,11 @@ $-plp-divider: #ACABAB;  // result dividers
 }
 
 .plp-card-attention {
-    margin: 1px;
+    margin: 0;
 }
 
-// "Available" + info icon: one button that opens the availability modal. Hover underlines
-// "Available"; the icon gets the favorites heart's 44px round BDI Blue halo on hover (8%) /
+// "Available to Order" + the 16px orange info icon (Figma): one button that opens the availability modal. Hover underlines
+// the label; the icon gets the favorites heart's 44px round BDI Blue halo on hover (8%) /
 // press and while the modal is open (16%).
 .plp-stock-info-btn {
     @include focus.focus-ring-base;
@@ -211,14 +211,18 @@ $-plp-divider: #ACABAB;  // result dividers
         outline-offset: 2px;
     }
 }
-// Negative margins keep the icon's 22px footprint (20px + 1px margin) inside the 44px halo
+.plp-stock-label {
+    font-size: 14px;
+    white-space: nowrap;
+}
+// Negative margins keep the icon's 16px footprint inside the 44px halo
 .plp-stock-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 44px;
     height: 44px;
-    margin: -11px;
+    margin: -14px;
     border-radius: 50%;
     transition: background-color 0.15s ease;
 }
@@ -369,6 +373,12 @@ $-plp-divider: #ACABAB;  // result dividers
     font-weight: 800;
     color: colors.$camarone;
 }
+// FSI version (prototype switch, #plp.plp--fsi, plp_B2B.html): the number in stock replaces the checkmark
+.plp-card-stock-qty { display: none; }
+.plp--fsi {
+    .plp-card-stock-check { display: none; }
+    .plp-card-stock-qty { display: inline; }
+}
 
 // Label | value | copy, with the value column sized to the widest value.
 // The last (flexible) column is the rest of the row, for Cust No. (.plp-card-cust-nos)
@@ -396,6 +406,18 @@ $-plp-divider: #ACABAB;  // result dividers
     gap: 8px;
 
     span { white-space: nowrap; }
+}
+// B2B: the last number and the plus (add a Cust No.)
+.plp-card-cust-last {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+// 20 x 20 square, 1px BDI Blue border, 16px BDI Blue plus
+.plp-card-cust-add {
+    width: 20px;
+    height: 20px;
+    border: 1px solid colors.$bdiblue;
 }
 
 .plp-card-buy--b2b {
