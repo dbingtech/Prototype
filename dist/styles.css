@@ -5639,66 +5639,15 @@ nav ul {
   gap: 8px;
 }
 
-.pdp-card-id-row--cust dd {
-  position: relative;
+.pdp-card-cust-last {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.pdp-card-cust-toggle {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: 2px;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.pdp-card-cust-toggle:focus-visible {
-  outline: 3px solid #20485c;
-  outline-offset: 2px;
-}
-.pdp-card-cust-toggle:hover + .pdp-card-cust-tip, .pdp-card-cust-toggle:focus-visible + .pdp-card-cust-tip {
-  opacity: 1;
-  visibility: visible;
-}
-
-.pdp-card-cust-tip {
-  position: absolute;
-  bottom: calc(100% + 4px);
+.pdp-card-cust-last > .plp-card-cust-add:first-child::after {
+  right: auto;
   left: 0;
-  z-index: 10;
-  padding: 4px 8px;
-  background-color: #fff;
-  border: 1px solid #d3d4d4;
-  border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  font-size: 14px;
-  font-weight: 400;
-  color: #414143;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.15s ease, visibility 0.15s ease;
-}
-
-.pdp-card-cust-add-wrap {
-  position: relative;
-}
-
-.pdp-card-cust-tip--add {
-  top: calc(100% + 4px);
-  bottom: auto;
-  width: 280px;
-  white-space: normal;
-}
-
-.pdp-card-cust-add:hover + .pdp-card-cust-tip,
-.pdp-card-cust-add:focus-visible + .pdp-card-cust-tip {
-  opacity: 1;
-  visibility: visible;
 }
 
 .pdp-card-divider {

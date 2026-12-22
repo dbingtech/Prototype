@@ -840,17 +840,28 @@
             const p65 = pdpcardEl.querySelector('.pdp-card-p65');
             if (p65) p65.hidden = !product.prop65;
 
-            // Cust No. (B2B, SmartSUPPLY): the account's numbers for the item; no numbers, no row
+            // Cust No. (B2B, SmartSUPPLY): the account's numbers for the item.
+            // B2B: the plus (add a Cust No.) stays after the last number; with no numbers the row shows just the plus.
+            // SmartSUPPLY: no numbers, no row
             const custValues = pdpcardEl.querySelector('.pdp-card-cust-values');
             if (custValues) {
                 const custNos = offer.custNos || [];
-                custValues.replaceChildren(...custNos.map(function (no, i) {
+                const custAdd = custValues.querySelector('.plp-card-cust-add');
+                const values = custNos.map(function (no, i) {
                     const value = document.createElement('span');
                     value.className = 'pdp-card-id-value';
                     value.textContent = no + (i < custNos.length - 1 ? ';' : '');
                     return value;
-                }));
-                custValues.closest('.pdp-card-id-row').hidden = !custNos.length;
+                });
+                if (custAdd) {
+                    const last = document.createElement('span');
+                    last.className = 'pdp-card-cust-last';
+                    if (values.length) last.append(values.pop());
+                    last.append(custAdd);
+                    values.push(last);
+                }
+                custValues.replaceChildren(...values);
+                custValues.closest('.pdp-card-id-row').hidden = !custNos.length && !custAdd;
             }
 
             // Availability summary (B2B card, SmartSUPPLY page): BDI stock
@@ -946,19 +957,6 @@
                             .catch(() => showTip('Copy failed'));
                     });
                 });
-
-                // B2B Cust No.: clicking the numbers shows/hides "Add Cust No"; the tooltip names what the next click does
-                const custToggle = pdpcardEl.querySelector('.pdp-card-cust-toggle');
-                if (custToggle) {
-                    const custAdd = document.getElementById(custToggle.getAttribute('aria-controls'));
-                    const custTip = document.getElementById(custToggle.getAttribute('aria-describedby'));
-                    custToggle.addEventListener('click', function () {
-                        const show = custAdd.hidden;
-                        custAdd.hidden = !show;
-                        custToggle.setAttribute('aria-expanded', String(show));
-                        custTip.textContent = show ? 'Hide Add Button' : 'Show Add Button';
-                    });
-                }
 
                 // Prop 65 on MD and smaller (no hover there): the first tap on the icon opens the warning instead of
                 // the site; with it open, tapping the warning (or the icon, or Enter) follows the link.
@@ -4222,8 +4220,8 @@
             buyNowReady.then(modal => modal.showModal());
         });
 
-        // Add Your Part Number modal (cust-no-modal.html): the plus after the Cust No. on a plp_B2B.html card, or
-        // "Add Cust No" on the pdp_B2B.html card, opens it for that card's item, centered over a BDI Blue lightbox.
+        // Add Your Part Number modal (cust-no-modal.html): the plus after the Cust No. on a plp_B2B.html card or
+        // the pdp_B2B.html card opens it for that card's item, centered over a BDI Blue lightbox.
         // Loaded the first time it's needed. Step 1: type the number, Submit (it can't be blank).
         // Step 2: confirm. Save adds the number to the card's Cust No. list (prototype only; nothing is sent);
         // Cancel, the X, Escape or a click on the lightbox closes it without adding.
@@ -4263,19 +4261,23 @@
                 lastText.textContent = value;
                 return;
             }
-            const pdpList = card.querySelector('.pdp-card-cust-values');
-            if (pdpList) {
-                const values = pdpList.querySelectorAll('.pdp-card-id-value');
-                if (values.length) values[values.length - 1].textContent += ';';
+            // PDP: the old last number moves out in front of the plus's group; the new one takes its place
+            const pdpLast = card.querySelector('.pdp-card-cust-last');
+            if (pdpLast) {
+                const lastValue = pdpLast.querySelector('.pdp-card-id-value');
+                if (lastValue) {
+                    lastValue.textContent += ';';
+                    pdpLast.before(lastValue);
+                }
                 const span = document.createElement('span');
                 span.className = 'pdp-card-id-value';
                 span.textContent = value;
-                pdpList.append(' ', span);
+                pdpLast.prepend(span);
             }
         }
 
         document.addEventListener('click', function (e) {
-            const opener = e.target.closest('.plp-card-cust-add, .pdp-card-cust-add');
+            const opener = e.target.closest('.plp-card-cust-add');
             const card = opener && opener.closest('.plp-card, .pdp-card');
             if (!card) return;
             custNoReady = custNoReady || fetch('cust-no-modal.html')
