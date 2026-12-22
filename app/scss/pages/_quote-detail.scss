@@ -46,16 +46,6 @@ $-note: #6b6b6a;         // Gray/gray_600: the summary note
 
     @include -mobile { gap: 16px; padding-top: 16px; }
 }
-// Prototype only: the WIP label (.account-wip, _account.scss), small, left of the icon buttons
-.quote-detail .quote-detail-wip {
-    align-self: center;
-    margin-right: 8px;
-    padding: 0 12px;
-    border-radius: 6px;
-    font-size: 20px;
-    letter-spacing: 2px;
-}
-
 // ----------------------------Title row: title and status pill | Email and PDF (icon buttons)
 // When they don't fit beside the title (XSM), the buttons go on the next line
 .quote-detail-head {

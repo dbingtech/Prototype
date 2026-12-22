@@ -135,21 +135,11 @@ $-orders-tip-bg: #EAE2CD;  // tooltip (Figma "Tooltip")
 .orders-open-only {
     gap: 8px;
 }
-// B2B Account and Branch drop-downs (orders_B2B.html under the search).
-// Each one of four grid columns wide (Quotes Figma); MD and smaller: stacked and centered.
-.list-filters {
-    display: flex;
-    gap: 24px;
-
-    &[hidden] { display: none; }  // the prototype switches (.proto-toggle, _account.scss)
-
-    @include -mobile {
-        flex-direction: column;
-        align-items: center;
-        gap: 16px;
-        width: 100%;
-    }
-}
+// B2B (orders_B2B.html): Filter and its pills under the search (the Invoices filter, _invoices.scss; Figma "orders |
+// B2B"), the pills 24px apart. Hidden when the prototype switches hide both fields.
+.orders-filter-row[hidden] { display: none; }
+.invoices-pills.orders-pills { gap: 12px 24px; }   // 24px apart (Figma), 12px when they wrap; two classes: _invoices.scss comes later
+// Account and Branch in the Filter panel (orders_B2B.html, quotes_B2B.html; full width there, _invoices.scss).
 // The outlined field (.orders-field, above) holding a native select: the select covers the whole box, the caret on top
 .list-filter {
     flex-shrink: 0;

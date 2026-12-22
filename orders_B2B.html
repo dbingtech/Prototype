@@ -20,6 +20,9 @@
           <li class="breadcrumb-item active" aria-current="page">Orders</li>
         </ol>
       </nav>
+      <!-- Prototype only: this page is still being built. Small, in line with the trail at the right; on XSM it sits
+           in front of a long trail (.breadcrumb-wip, _breadcrumb.scss; same label as _account.scss) -->
+      <p class="account-wip breadcrumb-wip">WIP</p>
     </div>
 
     <div id="main">
@@ -28,8 +31,6 @@
       <div class="orders" id="orders">
         <div class="wip-title-row">
           <h1 class="page-title">Orders</h1>
-          <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
-          <p class="account-wip">WIP</p>
         </div>
 
         <div class="orders-search">
@@ -45,29 +46,43 @@
             </div>
             <label class="plp-check plp-check--16 orders-open-only"><input type="checkbox" id="orders_open_only"><span>Show open orders only</span></label>
           </div>
-          <!-- Account and Branch drop-downs, as on quotes_B2B.html (styles in _orders.scss) -->
-          <div class="list-filters">
-            <!-- Account: shows one account's orders (script.js; with the search and open-only) -->
-            <div class="orders-field list-filter" id="orders_account_field">
-              <label class="orders-field-label" for="orders_account">Account</label>
-              <select id="orders_account" class="list-filter-select" data-filter>
-                <option value="">All Accounts</option>
-                <option value="0001013740">0001013740</option>
-                <option value="0001013755">0001013755</option>
-                <option value="0001013775">0001013775</option>
-                <option value="0001014558">0001014558</option>
-              </select>
-              <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+          <!-- Figma "orders | B2B" (Single Pages - WIP): Filter and the applied filters (pills), as on quotes_B2B.html
+               (the Invoices filter, _invoices.scss; script.js). The prototype's Account and Branch switches show or
+               hide each field and its pill; with both off, this row is hidden. -->
+          <div class="invoices-filter-row orders-filter-row" id="orders_filter_row">
+            <div class="invoices-filter">
+              <button type="button" class="invoices-filter-btn" id="orders_filter_btn" aria-expanded="false" aria-controls="orders_filter_panel">Filter <img src="images/icons/invoices/filter_20.svg" alt="" width="20" height="20"></button>
+              <!-- Apply sets the pills and the list; Clear Filters removes them both -->
+              <div class="invoices-filter-panel" id="orders_filter_panel" role="dialog" aria-label="Filter orders" hidden>
+                <!-- Account: shows one account's orders (with the search and open-only) -->
+                <div class="orders-field list-filter" id="orders_account_field">
+                  <label class="orders-field-label" for="orders_account">Account</label>
+                  <select id="orders_account" class="list-filter-select">
+                    <option value="">All Accounts</option>
+                    <option value="0001013740">0001013740</option>
+                    <option value="0001013755">0001013755</option>
+                    <option value="0001013775">0001013775</option>
+                    <option value="0001014558">0001014558</option>
+                  </select>
+                  <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+                </div>
+                <!-- Branch: visual only for now (the orders have no branch column to filter on). Sample branch from Figma. -->
+                <div class="orders-field list-filter" id="orders_branch_field">
+                  <label class="orders-field-label" for="orders_branch">Branch</label>
+                  <select id="orders_branch" class="list-filter-select">
+                    <option value="">All Branches</option>
+                    <option value="1001">1001 | Cleveland</option>
+                  </select>
+                  <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
+                </div>
+                <div class="invoices-filter-actions">
+                  <button type="button" class="btn btn--primary btn--large" id="orders_filter_apply">Apply</button>
+                  <button type="button" class="invoices-text-link" id="orders_filter_clear">Clear Filters</button>
+                </div>
+              </div>
             </div>
-            <!-- Branch: visual only for now (the orders have no branch column to filter on). Sample branch from Figma. -->
-            <div class="orders-field list-filter" id="orders_branch_field">
-              <label class="orders-field-label" for="orders_branch">Branch</label>
-              <select id="orders_branch" class="list-filter-select">
-                <option value="1001" selected>1001 / Cleveland</option>
-                <option value="">All Branches</option>
-              </select>
-              <img class="list-filter-caret" src="images/icons/orders/caret_24.svg" alt="" width="24" height="24">
-            </div>
+            <!-- Each pill removes its filter. Starts with Acct 0001013755 and Branch 1001 | Cleveland (Figma). -->
+            <ul class="invoices-pills orders-pills" id="orders_pills" aria-label="Applied filters"></ul>
           </div>
         </div>
 
@@ -242,8 +257,9 @@
     <button type="button" class="back-to-top" id="back_to_top" aria-label="Back to top">
       <img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32">
     </button>
-    <!-- Prototype only, not part of the page: show or hide the Account and Branch drop-downs to compare the
-         versions (script.js; remembered in this browser) -->
+    <!-- Prototype only, not part of the page: show or hide the Account and Branch filters (in the Filter panel, and
+         their pills) to compare the versions. With both off, Filter and the pills are hidden (script.js;
+         remembered in this browser) -->
     <div class="proto-toggles" role="group" aria-label="Prototype versions">
       <label class="proto-toggle"><input type="checkbox" id="proto_orders_account" data-proto-target="orders_account_field" checked><span>Account</span></label>
       <label class="proto-toggle"><input type="checkbox" id="proto_orders_branch" data-proto-target="orders_branch_field" checked><span>Branch</span></label>

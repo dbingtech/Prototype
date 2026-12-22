@@ -40,16 +40,6 @@
     @include sm { margin-top: -12px; padding-bottom: 16px; }
     @include xsm { margin-top: -12px; padding-bottom: 16px; }
 }
-// The WIP label, smaller (as on the Barcode Scanner), so it no longer sets the row height
-.ac-title-row .account-wip {
-    padding: 0 12px;
-    border-radius: 6px;
-    font-size: 20px;
-    letter-spacing: 2px;
-    @include md { padding: 0 12px; font-size: 20px; letter-spacing: 2px; }
-    @include sm { padding: 0 12px; font-size: 20px; letter-spacing: 2px; }
-    @include xsm { padding: 0 12px; font-size: 20px; letter-spacing: 2px; }
-}
 // Filter By and Show All Accounts at the left, Create Requisition at the right; it wraps under them when narrower
 .ac-tools {
     display: flex;

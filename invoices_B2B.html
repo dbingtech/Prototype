@@ -20,6 +20,9 @@
           <li class="breadcrumb-item active" aria-current="page">Invoices</li>
         </ol>
       </nav>
+      <!-- Prototype only: this page is still being built. Small, in line with the trail at the right; on XSM it sits
+           in front of a long trail (.breadcrumb-wip, _breadcrumb.scss; same label as _account.scss) -->
+      <p class="account-wip breadcrumb-wip">WIP</p>
     </div>
 
     <div id="main">
@@ -29,11 +32,11 @@
       <div class="orders invoices" id="invoices">
         <div class="wip-title-row">
           <h1 class="page-title">Invoices</h1>
-          <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
-          <p class="account-wip">WIP</p>
+          <!-- Full Statement (PDF icon), across from the title; MD and larger (the link below takes its place on SM and XSM) -->
+          <button type="button" class="btn btn--tertiary btn--small invoices-statement-btn" data-statement><img src="images/icons/quotes/pdf_32.svg" alt="" width="24" height="24">Full Statement</button>
         </div>
-        <!-- SM and XSM; the Full Statement button below takes its place on larger screens. No statement PDF yet:
-             both open the browser's print dialog (script.js) -->
+        <!-- SM and XSM, in place of the Full Statement button. No statement PDF yet: both open the browser's print
+             dialog (script.js) -->
         <button type="button" class="invoices-statement-link" data-statement>Download Full Statement</button>
 
         <div class="orders-search">
@@ -57,7 +60,6 @@
                 </button>
               </div>
             </div>
-            <button type="button" class="btn btn--tertiary btn--small invoices-statement-btn" data-statement><img src="images/icons/invoices/download_24.svg" alt="" width="24" height="24">Full Statement</button>
           </div>
 
           <div class="invoices-filter-row">

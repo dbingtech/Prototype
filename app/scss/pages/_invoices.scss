@@ -36,7 +36,7 @@ $-pill-border: #557C92;  // as on the PLP pills
 .invoices-statement-link:hover {
     text-decoration: none;
 }
-// Search (with its search-by menu) at the left, Full Statement at the right
+// Search (with its search-by menu); Full Statement is across from the title (.wip-title-row)
 .invoices-search-row {
     display: flex;
     align-items: center;
