@@ -20,23 +20,24 @@
           <li class="breadcrumb-item active" aria-current="page">Quotes</li>
         </ol>
       </nav>
+      <!-- Prototype only: this page is still being built. Small, across from the trail; on SM and XSM it floats over
+           the top of the row (.breadcrumb-wip, _breadcrumb.scss; same label as my_account_B2B.html, _account.scss) -->
+      <p class="account-wip breadcrumb-wip">WIP</p>
     </div>
 
     <div id="main">
       <!-- Quotes (B2B). Sample data, not live SAP quotes. Uses the Orders page's search, table, list and pagination
            styles (_orders.scss) plus _quotes.scss. The table is the source; on MD and smaller script.js builds an
            accordion list from it. Quote numbers open quotedetail_B2B.html?quote=<number> (expired rows add &status=expired). Figma Quotes (B2B): open quotes have an empty 20x20 checkbox in place of Add To Cart;
-           expired ones show Requote. Filter (Account, Branch) and its pills replace the drop-downs. -->
+           expired ones show Request New Quote. Filter (Account, Branch) and its pills replace the drop-downs. -->
       <div class="orders quotes" id="quotes">
         <div class="wip-title-row">
           <h1 class="page-title">Quotes</h1>
-          <!-- Prototype only: this page is still being built (same label as my_account_B2B.html, _account.scss) -->
-          <p class="account-wip">WIP</p>
+          <!-- Request Quote, across from the title. No Request a Quote page yet (same link as the header's Request a Quote) -->
+          <a href="request_a_quote.html" class="btn btn--tertiary btn--medium quotes-request">Request Quote</a>
         </div>
 
-        <!-- Figma "quotes | b2b | branch drop-down": the search, Request Quote, and Filter with its pills (_quotes.scss).
-             LG and larger: Filter and the pills under the search, Request Quote at the right of that row. MD: Request
-             Quote beside the search. SM and XSM: search, Request Quote, then Filter and the pills. -->
+        <!-- Figma "quotes | b2b | branch drop-down": the search, then Filter with its pills under it (_quotes.scss) -->
         <div class="quotes-top">
           <div class="orders-search">
             <p class="orders-note">*Recent changes may take up to 15 minutes to appear on this page.</p>
@@ -92,8 +93,6 @@
             <ul class="invoices-pills quotes-pills" id="quotes_pills" aria-label="Applied filters"></ul>
           </div>
 
-          <!-- No Request a Quote page yet (same link as the header's Request a Quote) -->
-          <a href="request_a_quote.html" class="btn btn--tertiary btn--medium quotes-request">Request Quote</a>
         </div>
 
         <!-- LG: wider than the screen, so the table scrolls sideways -->
@@ -121,7 +120,7 @@
                 <th scope="col" class="quotes-col-action"><span class="pdp-visually-hidden">Select or requote</span></th>
               </tr>
             </thead>
-            <!-- Open quotes have a checkbox here (replaces Add To Cart; selecting does nothing yet); expired ones show Requote -->
+            <!-- Open quotes have a checkbox here (replaces Add To Cart; checking any shows the Add To Cart bar); expired ones show Request New Quote -->
             <tbody>
               <tr>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007492485">0007492485</a></td>
@@ -202,48 +201,50 @@
               </tr>
               <tr data-expired>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007454410&amp;status=expired">0007454410</a></td>
-                <td></td>
+                <td>47219</td>
                 <td>Purchasing Dept</td>
                 <td>0001024933</td>
                 <td>07/15/2024</td>
                 <td>08/14/2025</td>
                 <td class="orders-num">$458.15</td>
                 <td class="orders-col-center">2</td>
-                <td class="quotes-action-cell"><button type="button" class="quotes-requote" aria-label="Requote 0007454410">Requote</button></td>
+                <td class="quotes-action-cell"><button type="button" class="quotes-requote" aria-label="Request a new quote for 0007454410">Request New Quote</button></td>
               </tr>
               <tr data-expired>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007452524&amp;status=expired">0007452524</a></td>
-                <td></td>
+                <td>PO-88314</td>
                 <td>Buyer, Cleveland, OH</td>
                 <td>0001013775</td>
                 <td>07/10/2024</td>
                 <td>08/09/2024</td>
                 <td class="orders-num">$403.09</td>
                 <td class="orders-col-center">1</td>
-                <td class="quotes-action-cell"><button type="button" class="quotes-requote" aria-label="Requote 0007452524">Requote</button></td>
+                <td class="quotes-action-cell"><button type="button" class="quotes-requote" aria-label="Request a new quote for 0007452524">Request New Quote</button></td>
               </tr>
               <tr data-expired>
                 <td><a class="orders-link" href="quotedetail_B2B.html?quote=0007451575&amp;status=expired">0007451575</a></td>
-                <td></td>
+                <td>MRO-2291</td>
                 <td></td>
                 <td>0001013775</td>
                 <td>06/18/2024</td>
                 <td>07/18/2024</td>
                 <td class="orders-num">$35.00</td>
                 <td class="orders-col-center">1</td>
-                <td class="quotes-action-cell"><button type="button" class="quotes-requote" aria-label="Requote 0007451575">Requote</button></td>
+                <td class="quotes-action-cell"><button type="button" class="quotes-requote" aria-label="Request a new quote for 0007451575">Request New Quote</button></td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <!-- MD and smaller: script.js fills this from the table -->
-        <div class="orders-list quotes-list" id="quotes_list">
+        <!-- MD and smaller (Figma "quotes | b2b" md): each row shows an Open or Expired pill in place of the expiration
+             date (data-list-status; the pill styles are in _quote-detail.scss). The date is still in the row's details. -->
+        <div class="orders-list quotes-list" id="quotes_list" data-list-status>
           <div class="quotes-list-tools">
             <button type="button" class="quotes-text-btn" id="quotes_collapse_all">Collapse All</button>
             <button type="button" class="quotes-text-btn" id="quotes_expand_all">Expand All</button>
           </div>
-          <div class="orders-list-head quotes-list-head" aria-hidden="true"><span>BDI Quote</span><span>Expiration Date</span></div>
+          <div class="orders-list-head quotes-list-head" aria-hidden="true"><span>BDI Quote</span><span>Status</span></div>
           <ul class="orders-list-items"></ul>
         </div>
 
@@ -270,6 +271,13 @@
             <button type="button" class="pdp-page-arrow pdp-page-arrow--next" data-step="1" aria-label="Next page"><img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32"></button>
           </div>
         </nav>
+
+        <!-- Shown while any quote is checked: sticks to the bottom of the screen, stopping above the footer (_quotes.scss). Add To Cart puts the
+             checked quotes in the cart (one line each), clears the checkboxes and opens the cart (script.js) -->
+        <div class="quotes-cart-bar" id="quotes_cart_bar" role="region" aria-label="Selected quotes" hidden>
+          <p class="quotes-cart-count" id="quotes_cart_count" aria-live="polite">1 quote selected</p>
+          <button type="button" class="btn btn--primary quotes-cart-add" id="quotes_cart_add">Add To Cart</button>
+        </div>
       </div>
     </div>
     <div id="footer"></div>
@@ -277,8 +285,8 @@
       <img src="images/icons/plp/chevron_32.svg" alt="" width="32" height="32">
     </button>
     <!-- Prototype only, not part of the page: show or hide the Account and Branch filters (in the Filter panel, and
-         their pills) to compare the versions. With both off, Filter and the pills are hidden and Request Quote stays
-         at the right (script.js; remembered in this browser) -->
+         their pills) to compare the versions. With both off, Filter and the pills are hidden (script.js;
+         remembered in this browser) -->
     <div class="proto-toggles" role="group" aria-label="Prototype versions">
       <label class="proto-toggle"><input type="checkbox" id="proto_quotes_account" data-proto-target="quotes_account_field" checked><span>Account</span></label>
       <label class="proto-toggle"><input type="checkbox" id="proto_quotes_branch" data-proto-target="quotes_branch_field" checked><span>Branch</span></label>

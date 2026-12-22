@@ -48,6 +48,35 @@
     @include xsm { font-size: 14px; }  // same as the trail
 }
 
+// Prototype only: the WIP label (.account-wip, _account.scss), small, across from the trail (quotes_B2B.html).
+// SM and XSM: it floats over the top edge of the row, out of the trail's way
+#breadcrumbs:has(.breadcrumb-wip) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+#breadcrumbs .breadcrumb-wip {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 16px;
+    letter-spacing: 2px;
+    line-height: 1.3;
+
+    @media only screen and (max-width: 767px) {
+        position: absolute;
+        top: 0;
+        right: 16px;
+        z-index: 5;
+        font-size: 14px;
+        background-color: colors.$white;
+        transform: translateY(-50%);
+    }
+}
+
 .breadcrumb {
     display: flex;
     flex-direction: row;

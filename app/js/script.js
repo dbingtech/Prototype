@@ -1642,14 +1642,18 @@
         // Quotes (quotes_B2B.html, quotes_B2C.html): built like Orders. The table (LG+) is the source; the
         // accordion list (MD and smaller) is built from it. Search filters both, BDI Quote and Exp Date sort both.
         // B2C: each open quote has its own Add To Cart (last column; in the list, under the details), gray "Added To Cart"
-        // while that quote is in the cart. B2B: an empty 20x20 checkbox instead of Add To Cart (selecting does nothing
-        // yet; the table and list copies stay in step). Expired quotes show Requote on both (no request flow yet).
+        // while that quote is in the cart. B2B: an empty 20x20 checkbox instead of Add To Cart (checking any shows an
+        // Add To Cart bar at the bottom of the screen; the table and list copies stay in step). Expired quotes show Requote on both (no request flow yet).
         const quotesTable = document.getElementById('quotes_table');
         if (quotesTable) {
             const quotesBody = quotesTable.tBodies[0];
             const quotesListEl = document.querySelector('#quotes_list .orders-list-items');
             const quoteRows = Array.from(quotesBody.rows);
             const quoteItemFor = new Map();  // table row -> list item
+            // B2B (data-list-status): the list rows show an Open / Expired pill in place of the expiration date.
+            // Expired = the row has Requote. Opened, the checkbox (with "Select") or Requote is the first row, in place
+            // of BDI Quote, and there's nothing under the details.
+            const quotesListStatus = document.getElementById('quotes_list').hasAttribute('data-list-status');
             // List detail rows: label and the table column it comes from
             const quoteDetails = [['BDI Quote', 0], ['Customer Ref', 1], ['Customer Contact', 2], ['Account', 3],
                 ['Quote Date', 4], ['Expiration', 5], ['Quote Total', 6], ['Item Count', 7]];
@@ -1670,10 +1674,19 @@
                 toggle.className = 'orders-item-toggle quotes-item-toggle';
                 toggle.setAttribute('aria-expanded', 'false');
                 toggle.setAttribute('aria-controls', bodyId);
-                toggle.setAttribute('aria-label', 'Details for quote ' + quoteNo + ', expires ' + exp);
                 toggle.innerHTML = '<span class="quotes-item-exp"></span>' +
                     '<img class="orders-item-chevron" src="images/icons/orders/chevron_24.svg" alt="" width="24" height="24">';
-                toggle.querySelector('.quotes-item-exp').textContent = exp;
+                const expEl = toggle.querySelector('.quotes-item-exp');
+                if (quotesListStatus) {
+                    const expired = !!(actionCell && actionCell.querySelector('.quotes-requote'));
+                    const status = expired ? 'Expired' : 'Open';
+                    expEl.className = 'quotes-item-status' + (expired ? ' quotes-item-status--expired' : '');
+                    expEl.textContent = status;
+                    toggle.setAttribute('aria-label', 'Details for quote ' + quoteNo + ', ' + status.toLowerCase());
+                } else {
+                    expEl.textContent = exp;
+                    toggle.setAttribute('aria-label', 'Details for quote ' + quoteNo + ', expires ' + exp);
+                }
                 // The quote number opens Quote Details (same link as the table); the rest of the row is the toggle
                 const quoteLink = cells[0].querySelector('a').cloneNode(true);
                 quoteLink.classList.add('quotes-item-no');
@@ -1685,7 +1698,9 @@
                 body.hidden = true;
                 const dl = document.createElement('dl');
                 dl.className = 'orders-item-details';
-                quoteDetails.forEach(function (detail) {
+                // B2B: no BDI Quote row (it's the row's link); the checkbox ("Select") or Request New Quote (the table's Requote,
+                // as a blue link) is the first row instead
+                (quotesListStatus ? quoteDetails.slice(1) : quoteDetails).forEach(function (detail) {
                     const dRow = document.createElement('div');
                     dRow.className = 'orders-detail';
                     const dt = document.createElement('dt');
@@ -1695,12 +1710,28 @@
                     dRow.append(dt, dd);
                     dl.append(dRow);
                 });
-                body.append(dl);
-                if (actionCell && actionCell.firstElementChild) {
-                    const action = document.createElement('div');
-                    action.className = 'quotes-item-action';
-                    action.append(actionCell.firstElementChild.cloneNode(true));
-                    body.append(action);
+                if (quotesListStatus && actionCell && actionCell.firstElementChild) {
+                    const top = document.createElement('div');
+                    top.className = 'quotes-item-top';
+                    const action = actionCell.firstElementChild.cloneNode(true);
+                    if (action.classList.contains('quotes-select')) {
+                        const label = document.createElement('span');
+                        label.textContent = 'Select';
+                        action.append(label);
+                    } else if (action.classList.contains('quotes-requote')) {
+                        action.textContent = 'Request New Quote';
+                        action.setAttribute('aria-label', 'Request a new quote for ' + quoteNo);
+                    }
+                    top.append(action);
+                    body.append(top, dl);
+                } else {
+                    body.append(dl);
+                    if (actionCell && actionCell.firstElementChild) {
+                        const action = document.createElement('div');
+                        action.className = 'quotes-item-action';
+                        action.append(actionCell.firstElementChild.cloneNode(true));
+                        body.append(action);
+                    }
                 }
 
                 toggle.addEventListener('click', function () {
@@ -1839,7 +1870,7 @@
                     (focusTo || qFilterBtn).focus();
                 });
                 // Prototype switches (proto:switches, below): a hidden field drops its filter and pill; shown again,
-                // it comes back with its starting value. Both hidden: no Filter or pills (Request Quote stays right).
+                // it comes back with its starting value. Both hidden: no Filter or pills.
                 const qWasHidden = { account: false, branch: false };
                 document.addEventListener('proto:switches', function () {
                     const next = {};
@@ -1905,14 +1936,40 @@
             // Add To Cart (table and list): that quote goes in the cart, then the cart opens. Its buttons turn
             // gray "Added To Cart" while the quote is in the cart (also when the page opens with it already there).
             const quotesEl = document.getElementById('quotes');
-            // B2B checkboxes: checking one in the table also checks its copy in the list, and the other way round
+            // B2B checkboxes: checking one in the table also checks its copy in the list, and the other way round.
+            // While any is checked, the Add To Cart bar shows at the bottom of the screen with the count.
+            const quotesCartBar = document.getElementById('quotes_cart_bar');
+            const checkedQuoteRows = function () {
+                return quoteRows.filter(function (tr) {
+                    const box = tr.querySelector('.quotes-select input');
+                    return box && box.checked;
+                });
+            };
+            const syncQuotesCartBar = function () {
+                if (!quotesCartBar) return;
+                const count = checkedQuoteRows().length;
+                quotesCartBar.hidden = count === 0;
+                document.getElementById('quotes_cart_count').textContent = count + (count === 1 ? ' quote' : ' quotes') + ' selected';
+            };
             quotesEl.addEventListener('change', function (e) {
                 const box = e.target.closest('.quotes-select input');
                 if (!box) return;
                 quotesEl.querySelectorAll('.quotes-select input[data-quote="' + box.dataset.quote + '"]').forEach(function (other) {
                     other.checked = box.checked;
                 });
+                syncQuotesCartBar();
             });
+            // Add To Cart: each checked quote becomes a cart line, the boxes clear, and the cart opens
+            if (quotesCartBar) {
+                document.getElementById('quotes_cart_add').addEventListener('click', function () {
+                    if (!window.addToMiniCart) return;
+                    const btn = this;
+                    checkedQuoteRows().forEach(function (tr) { addQuoteToCart(tr, btn); });
+                    quotesEl.querySelectorAll('.quotes-select input').forEach(function (box) { box.checked = false; });
+                    syncQuotesCartBar();
+                    document.getElementById('cart').click();
+                });
+            }
             if (quotesEl.querySelector('.quotes-add')) {
                 const rowForQuote = function (quoteNo) {
                     return quoteRows.find(function (tr) { return tr.cells[0].textContent.trim() === quoteNo; });

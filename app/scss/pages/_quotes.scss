@@ -24,45 +24,23 @@
         @include -mobile { width: 344px; max-width: 100%; }
     }
 }
-// B2B (Figma "quotes | b2b | branch drop-down"): the search, Request Quote, and Filter with its pills.
-// LG and larger: Filter and the pills under the search, Request Quote at the right of that row (also when the
-// prototype switches hide Filter). MD: Request Quote beside the search, Filter and the pills under them.
-// SM and XSM: search, Request Quote, then Filter and the pills (XSM: one pill per line).
+// B2B (Figma "quotes | b2b | branch drop-down"): the search, then Filter with its pills under it
+// (SM and XSM: 16px apart; XSM: one pill per line). Request Quote is across from the title (.wip-title-row).
 .quotes-top {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-        "search search"
-        "filter request";
-    align-items: center;
-    gap: 24px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "search" "filter";
+    gap: 24px;
 
     .orders-search { grid-area: search; padding: 0; }   // lines up with Filter (Figma)
 
-    @include md {
-        grid-template-areas:
-            "search request"
-            "filter filter";
-        gap: 16px 24px;
-    }
-    @include sm {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "search" "request" "filter";
-        gap: 16px;
-    }
-    @include xsm {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "search" "request" "filter";
-        gap: 16px;
-    }
+    @include md  { gap: 16px; }
+    @include sm  { gap: 16px; }
+    @include xsm { gap: 16px; }
 }
 .quotes-request {
-    grid-area: request;
-    justify-self: end;
-
-    @include md  { align-self: end; }
-    @include sm  { justify-self: start; }
-    @include xsm { justify-self: start; }
+    flex-shrink: 0;
+    @include xsm { width: 194px; }   // btn--small: the medium (258px) doesn't fit beside the title
 }
 // Filter (the Invoices filter, _invoices.scss) and the pills, 16px apart (Figma)
 .quotes-filter-row {
@@ -146,6 +124,12 @@
     margin-bottom: 10px;
     text-decoration: none;
 }
+// B2B: "Status" right-aligned over the status text, left of the rows' chevron (24px + 16px gap
+// + the toggle's 4px padding = 44px from the row's right edge; the head already has 8px)
+.quotes-list[data-list-status] .quotes-list-head span:last-child {
+    margin-right: 36px;
+    text-align: right;
+}
 // The quote number (a link to Quote Details) | the toggle (expiration date, chevron) filling the rest of the row
 .quotes-item-row {
     display: flex;
@@ -164,11 +148,86 @@
     padding: 4px 0 4px 4px;
 }
 .quotes-item-exp { white-space: nowrap; }
+// B2B: the status as plain bold colored text (not a pill, so it doesn't read as a button)
+.quotes-item-status {
+    color: colors.$camarone;
+    font-weight: 700;
+}
+.quotes-item-status--expired { color: colors.$red; }
 .quotes-item .orders-detail dt { width: 144px; }
+// B2B: the checkbox ("Select") or Requote, as the first (striped) row of the details; the stripes below flip to match
+.quotes-item-top {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    box-sizing: border-box;
+    padding: 4px 8px;
+    background-color: colors.$tablerow;
+
+    + .orders-item-details .orders-detail {
+        &:nth-child(odd)  { background-color: transparent; }
+        &:nth-child(even) { background-color: colors.$tablerow; }
+    }
+
+    // Requote reads "Request New Quote" here, as a blue link at the right (lined up with the detail values)
+    .quotes-requote {
+        margin-left: auto;
+        color: colors.$hyperlinkblue;
+    }
+}
 // The quote's Add To Cart (mobile button size) or Requote, under its details
 .quotes-item-action {
     display: flex;
     padding: 8px 0 4px;
 
     .btn { width: 194px; }
+}
+
+// B2B: Add To Cart bar while any quote is checked (script.js). Sticks to the bottom of the screen, but it's the
+// last thing in the Quotes area, so it stops above the footer. Back to top and the prototype switches move up above it.
+.quotes-cart-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1002;  // above Back to top and the prototype switches, below the header modals (2000)
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 12px 16px;
+    background-color: colors.$white;
+    border-top: 1px solid colors.$medgray70;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+    font-family: "Inter", sans-serif;
+
+    &[hidden] { display: none; }
+
+    @include xsm {
+        gap: 12px;
+        padding: 12px 8px;
+    }
+}
+.quotes-cart-count {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: colors.$text;
+    white-space: nowrap;
+
+    // XSM: smaller, and wraps to two lines when there's no room beside the button
+    @include xsm {
+        font-size: 14px;
+        white-space: normal;
+    }
+}
+.quotes-cart-add {
+    flex-shrink: 0;
+    width: 192px;
+}
+// Back to top only needs to move on SM and XSM, where it sits centered on the bottom edge
+body:has(.quotes-cart-bar:not([hidden])) {
+    .proto-toggles { bottom: 83px; }
+    .back-to-top {
+        @include sm  { bottom: 83px; }
+        @include xsm { bottom: 83px; }
+    }
 }
