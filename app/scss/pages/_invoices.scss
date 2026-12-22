@@ -330,3 +330,36 @@ $-pill-border: #557C92;  // as on the PLP pills
 .invoices-item .orders-detail dt {
     width: 120px;
 }
+// Invoice No (table): "Download PDF" tooltip at its right on hover or focus, styled like the Orders tooltips
+// (.orders-tip, _orders.scss); normal weight and black on past-due rows too
+.invoices-no-link {
+    position: relative;
+
+    &::after {
+        content: attr(data-tip);
+        position: absolute;
+        top: 50%;
+        left: calc(100% + 8px);
+        z-index: 10;
+        padding: 4px;
+        background-color: #EAE2CD;
+        border: 1px solid colors.$medgray;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: normal;
+        color: colors.$text;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-50%);
+        transition: opacity 0.15s ease, visibility 0.15s ease;
+
+        @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+    &:hover::after,
+    &:focus-visible::after {
+        opacity: 1;
+        visibility: visible;
+    }
+}

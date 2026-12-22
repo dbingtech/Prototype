@@ -1,5 +1,5 @@
 {
-  "_readme": "Sample product data for the prototype (not live SAP data). Open a PDP with ?sku=<bdiNo>, e.g. pdp.html?sku=27840313. scenarios.guest is the default; each other scenario (b2c, b2b, ss, emp, punchout) only lists what differs. Prices are USD. Specifications list everything after Category, which comes from category. scenarios.ss.reorder is the SmartSUPPLY bin replenishment rule: MIN_MAX with min and max quantities, or KEEP_FILL with maxOrder (the most to order at once). scenarios.ss.bin is the sample bin location (Location ID) the Barcode Scanner shows.",
+  "_readme": "Sample product data for the prototype (not live SAP data). Open a PDP with ?sku=<bdiNo>, e.g. pdp.html?sku=27840313. scenarios.guest is the default; each other scenario (b2c, b2b, ss, emp, punchout) only lists what differs. Prices are USD. Specifications list everything after Category, which comes from category. scenarios.ss.reorder is the SmartSUPPLY bin replenishment rule: MIN_MAX with min and max quantities, or KEEP_FILL_COUNT with maxOrder (the most to order at once). scenarios.ss.bin is the sample bin location (Location ID) the Barcode Scanner shows.",
   "products": [
     {
       "bdiNo": "27840313",
@@ -231,7 +231,7 @@
       "scenarios": {
         "guest": { "price": 18.62, "unit": "each", "status": "inStock", "stock": 28 },
         "b2b":   { "custNos": ["978-0-429-68665-8"] },
-        "ss":    { "bin": "B-07", "reorder": { "type": "KEEP_FILL", "maxOrder": 50 } }
+        "ss":    { "bin": "B-07", "reorder": { "type": "KEEP_FILL_COUNT", "maxOrder": 50 } }
       }
     },
     {

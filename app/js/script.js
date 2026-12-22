@@ -2453,7 +2453,7 @@
             return {
                 bdiNo: product.bdiNo, globalNo: product.title, location: ss.bin || '', mfr: product.mfrPart,
                 reorder: ss.reorder ? ss.reorder.type : '', brand: product.brand, description: product.description || '',
-                keepFillMax: ss.reorder && ss.reorder.type === 'KEEP_FILL' ? String(ss.reorder.maxOrder) : '',   // KeepFill items only
+                keepFillMax: ss.reorder && ss.reorder.type === 'KEEP_FILL_COUNT' ? String(ss.reorder.maxOrder) : '',   // KeepFill items only
                 part: [product.brand.toUpperCase(), product.mfrPart, product.name].join(' : ')
             };
         }
@@ -2765,7 +2765,7 @@
                 if (item.keepFillMax) return item.keepFillMax;
                 const product = item.bdiNo && siProducts.find(function (p) { return p.bdiNo === item.bdiNo; });
                 const reorder = product && product.scenarios && product.scenarios.ss && product.scenarios.ss.reorder;
-                return reorder && reorder.type === 'KEEP_FILL' ? String(reorder.maxOrder) : '';
+                return reorder && reorder.type === 'KEEP_FILL_COUNT' ? String(reorder.maxOrder) : '';
             };
             // One read-only box: its name on the top border (dt), the value inside (dd); a <dl> of its own
             const siBox = function (label, value, wide) {
@@ -2800,8 +2800,8 @@
                 siSubmit.classList.toggle('btn--disabled', off);
             };
             const siQtyRow = function (item) {
-                const label = item.reorder === 'KEEP_FILL' ? 'Qty to Order' : 'Qty on Hand';
-                const min = item.reorder === 'KEEP_FILL' ? 1 : 0;
+                const label = item.reorder === 'KEEP_FILL_COUNT' ? 'Qty to Order' : 'Qty on Hand';
+                const min = item.reorder === 'KEEP_FILL_COUNT' ? 1 : 0;
                 const what = siGlobalOf(item) || 'barcode ' + item.barcode;
                 const name = label + ' for ' + what;
                 const box = siBox(label, item.qty);
@@ -2914,7 +2914,7 @@
                 const wrap = document.createElement('div');
                 wrap.className = 'si-card-qty';
                 // KeepFill: its Max Keep_Fill (read only) first, then Qty to Order and the pencil
-                const max = item.reorder === 'KEEP_FILL' ? siKeepFillMaxOf(item) : '';
+                const max = item.reorder === 'KEEP_FILL_COUNT' ? siKeepFillMaxOf(item) : '';
                 wrap.append(max ? siCardRow(siBox('Max Keep_Fill', max), box, btn) : siCardRow(box, btn), error, actions);
                 return wrap;
             };
@@ -2945,7 +2945,7 @@
             };
             loadScanProducts().then(function (products) {   // fills in any missing SAP Global No.
                 siProducts = products;
-                if (!document.getElementById('si_list_view').hidden && siList.some(function (i) { return !i.globalNo || (i.reorder === 'KEEP_FILL' && !i.keepFillMax); })) renderSiTable();
+                if (!document.getElementById('si_list_view').hidden && siList.some(function (i) { return !i.globalNo || (i.reorder === 'KEEP_FILL_COUNT' && !i.keepFillMax); })) renderSiTable();
             });
 
             const code = new URLSearchParams(window.location.search).get('item');
@@ -3251,6 +3251,7 @@
             const orderNo = new URLSearchParams(window.location.search).get('order');
             if (orderNo && /^[0-9]{1,12}$/.test(orderNo)) {
                 document.getElementById('order_number').textContent = orderNo;
+                document.getElementById('order_crumb').textContent = 'Order ' + orderNo;   // the breadcrumb
                 document.title = 'Order ' + orderNo + ': ' + document.title.split(':').pop().trim();  // keeps B2B or B2C
             }
 

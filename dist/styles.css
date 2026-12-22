@@ -14367,20 +14367,20 @@ body:has(.quotes-cart-bar:not([hidden])) .proto-toggles {
 }
 @media only screen and (min-width: 576px) and (max-width: 767px) {
   .order-detail-head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "meta" "email" "shipping" "billing" "comments" "summary";
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "meta     email" "shipping shipping" "billing  billing" "comments comments" "summary  summary";
   }
 }
 @media only screen and (min-width: 375px) and (max-width: 575px) {
   .order-detail-head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "meta" "email" "shipping" "billing" "comments" "summary";
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "meta     email" "shipping shipping" "billing  billing" "comments comments" "summary  summary";
   }
 }
 @media only screen and (max-width: 374px) {
   .order-detail-head {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "meta" "email" "shipping" "billing" "comments" "summary";
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "meta     email" "shipping shipping" "billing  billing" "comments comments" "summary  summary";
   }
 }
 
@@ -14412,11 +14412,37 @@ body:has(.quotes-cart-bar:not([hidden])) .proto-toggles {
 }
 
 .order-detail-email {
+  position: relative;
   grid-area: email;
   justify-self: end;
   align-self: center;
   width: 42px;
   padding: 4px;
+}
+@media only screen and (min-width: 576px) and (max-width: 767px) {
+  .order-detail-email {
+    align-self: start;
+    margin-top: -10px;
+  }
+}
+@media only screen and (min-width: 375px) and (max-width: 575px) {
+  .order-detail-email {
+    align-self: start;
+    margin-top: -10px;
+  }
+}
+@media only screen and (max-width: 374px) {
+  .order-detail-email {
+    align-self: start;
+    margin-top: -10px;
+  }
+}
+.order-detail-email .orders-tip {
+  font-weight: 400;
+}
+.order-detail-email:hover .orders-tip, .order-detail-email:focus-visible .orders-tip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .order-detail-shipping {
@@ -15969,6 +15995,39 @@ body:has(.quotes-cart-bar:not([hidden])) .proto-toggles {
 
 .invoices-item .orders-detail dt {
   width: 120px;
+}
+
+.invoices-no-link {
+  position: relative;
+}
+.invoices-no-link::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  z-index: 10;
+  padding: 4px;
+  background-color: #EAE2CD;
+  border: 1px solid #6a6a6a;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
+  color: black;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invoices-no-link::after {
+    transition: none;
+  }
+}
+.invoices-no-link:hover::after, .invoices-no-link:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 .action-center .ac-hero {

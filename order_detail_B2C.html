@@ -17,7 +17,9 @@
         <ol class="breadcrumb">
           <li class="breadcrumb-item breadcrumb-home"><a href="index_B2C.html" aria-label="Home"><span class="breadcrumb-home-text">Home</span><img class="breadcrumb-home-icon-img" src="images/icons/breadcrumb/home_24.svg" alt="" width="24" height="24"></a></li>
           <li class="breadcrumb-item"><a href="my_account_B2C.html">My Account</a></li>
-          <li class="breadcrumb-item active" aria-current="page">Order Detail</li>
+          <li class="breadcrumb-item"><a href="orders_B2C.html">Orders</a></li>
+          <!-- The order number from the Orders page link (?order=, script.js) -->
+          <li class="breadcrumb-item active" aria-current="page" id="order_crumb">Order 987951456</li>
         </ol>
       </nav>
       <!-- Prototype only: this page is still being built. Small, in line with the trail at the right; on XSM it sits
@@ -40,8 +42,9 @@
             <p class="order-detail-status"><span class="order-detail-label">Status</span> <span class="order-detail-status-value">Order Processing</span></p>
             <p class="order-detail-date"><span class="order-detail-label">Ordered On</span> 04/03/2026</p>
           </div>
-          <!-- 42 x 42 icon button: opens a new email with the order number (script.js) -->
-          <button type="button" class="btn btn--tertiary order-detail-email" id="order_email" aria-label="Email order" title="Email order"><img src="images/icons/orders/envelope_32.svg" alt="" width="32" height="32"></button>
+          <!-- 42 x 42 icon button: opens a new email with the order number (script.js). Tooltip "Inquire about order", as on
+               the Orders page (.orders-tip, _orders.scss), opening to the left -->
+          <button type="button" class="btn btn--tertiary order-detail-email" id="order_email" aria-label="Inquire about order"><img src="images/icons/orders/envelope_32.svg" alt="" width="32" height="32"><span class="orders-tip orders-tip--left" aria-hidden="true">Inquire about order</span></button>
 
           <div class="order-detail-shipping">
             <h2 class="order-detail-section-title">Shipping Information</h2>

@@ -58,9 +58,15 @@
             "comments comments"
             "summary  summary";
     }
+    // SM and XSM: the email button across from the status (top right), the rest stacked full width
     @include -stacked {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "meta" "email" "shipping" "billing" "comments" "summary";
+        grid-template-columns: minmax(0, 1fr) max-content;
+        grid-template-areas:
+            "meta     email"
+            "shipping shipping"
+            "billing  billing"
+            "comments comments"
+            "summary  summary";
     }
 }
 .order-detail-meta {
@@ -88,11 +94,23 @@
 }
 // 42 x 42, the 32px email icon in the tertiary button
 .order-detail-email {
+    position: relative;
     grid-area: email;
     justify-self: end;
     align-self: center;
     width: 42px;
     padding: 4px;
+
+    // SM and XSM: level with the status line (its middle), at the top of the row
+    @include -stacked { align-self: start; margin-top: -10px; }
+
+    // "Inquire about order" (.orders-tip, _orders.scss) on hover or keyboard focus; regular weight (the button is semibold)
+    .orders-tip { font-weight: 400; }
+    &:hover .orders-tip,
+    &:focus-visible .orders-tip {
+        opacity: 1;
+        visibility: visible;
+    }
 }
 
 .order-detail-shipping { grid-area: shipping; }
